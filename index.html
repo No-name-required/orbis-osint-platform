@@ -10,7 +10,7 @@
       var t = localStorage.getItem("orbis-theme");
       if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
     } catch (e) {}
-    /* ---------- "New investigation" button toast ---------- */
+    /* ---------- Toast ---------- */
     var toastTimer = null;
     function showToast(message) {
       var toastEl = document.getElementById("toast");
@@ -26,22 +26,324 @@
         toastTimer = setTimeout(function () { toastEl.hidden = true; }, 300);
       }, 2500);
     }
-    function initToast() {
+    window.showOrbisToast = showToast;
+
+    /* ---------- Target search (OSINT Aggregation API) ---------- */
+    var scanPoll = null;
+    var scanButton = null;
+    var statusEl = null;
+    var summaryEl = null;
+    var listEl = null;
+    var stripEl = null;
+    var crossBlockEl = null;
+    var crossListEl = null;
+    var identityEl = null;
+
+    function setScanStatus(message, kind) {
+      if (!statusEl) return;
+      statusEl.textContent = message || "";
+      statusEl.classList.toggle("error", kind === "error");
+      statusEl.classList.toggle("busy", kind === "busy");
+    }
+
+    function apiBase() {
+      var el = document.getElementById("apiBase");
+      var base = el && el.value ? el.value.trim() : "";
+      return base.replace(/\/+$/, "");
+    }
+
+    function apiKey() {
+      var el = document.getElementById("apiKey");
+      return el && el.value ? el.value.trim() : "";
+    }
+
+    function apiRequest(path, options) {
+      var opts = options || {};
+      var headers = Object.assign({}, opts.headers || {});
+      headers["X-API-Key"] = apiKey();
+      headers["Content-Type"] = "application/json";
+      return fetch(apiBase() + path, Object.assign({}, opts, { headers: headers }));
+    }
+
+    function parseResponse(res) {
+      return res.text().then(function (text) {
+        try { return JSON.parse(text); } catch (e) { return { detail: text }; }
+      });
+    }
+
+    function renderEngines(engines) {
+      if (!stripEl) return;
+      stripEl.innerHTML = "";
+      (engines || []).forEach(function (e) {
+        var chip = document.createElement("span");
+        var status = e.status || "pending";
+        chip.className = "engine-chip";
+        var dot = document.createElement("span");
+        dot.className = "dot " + (status === "ok" ? "ok" : status === "partial" ? "partial" : status === "failed" || status === "timeout" ? "failed" : "pending");
+        var name = document.createElement("span");
+        name.textContent = e.display_name || e.name;
+        var count = document.createElement("span");
+        count.textContent = status + (e.finding_count ? " (" + e.finding_count + ")" : "");
+        chip.appendChild(dot);
+        chip.appendChild(name);
+        chip.appendChild(count);
+        if (e.errors && e.errors.length) chip.title = e.errors.join(" | ");
+        stripEl.appendChild(chip);
+      });
+      stripEl.hidden = !(engines || []).length;
+    }
+
+    function renderCrossRefs(report) {
+      var corr = (report && report.correlations) || {};
+      var refs = [];
+      (corr.cross_references || []).forEach(function (r) {
+        refs.push({
+          kind: r.type || "identifier",
+          value: r.value || "",
+          tools: (r.engines || []).join(", "),
+          platforms: (r.platforms || []).join(", "),
+          confidence: r.confidence || ""
+        });
+      });
+      (corr.name_matches || []).forEach(function (r) {
+        refs.push({
+          kind: "name",
+          value: r.name || "",
+          tools: (r.engines || []).join(", "),
+          platforms: (r.platforms || []).join(", "),
+          confidence: r.confidence || ""
+        });
+      });
+      if (!crossListEl || !crossBlockEl) return;
+      crossListEl.innerHTML = "";
+      refs.forEach(function (r) {
+        var li = document.createElement("li");
+        var kind = document.createElement("span");
+        kind.className = "tag";
+        kind.textContent = r.kind;
+        var value = document.createElement("strong");
+        value.textContent = r.value;
+        li.appendChild(kind);
+        li.appendChild(value);
+        if (r.platforms) {
+          var plat = document.createElement("span");
+          plat.textContent = r.platforms;
+          li.appendChild(plat);
+        }
+        if (r.tools) {
+          var via = document.createElement("span");
+          via.textContent = "via " + r.tools;
+          li.appendChild(via);
+        }
+        if (r.confidence) {
+          var conf = document.createElement("span");
+          conf.className = "pill " + (r.confidence === "high" ? "high" : r.confidence === "medium" ? "medium" : "low");
+          conf.textContent = r.confidence;
+          li.appendChild(conf);
+        }
+        crossListEl.appendChild(li);
+      });
+      crossBlockEl.hidden = refs.length === 0;
+
+      if (identityEl) {
+        var summary = (report && report.summary) || {};
+        var warning = summary.identity_warning || "";
+        identityEl.textContent = warning;
+        identityEl.hidden = !warning;
+      }
+    }
+
+    function renderReport(report) {
+      var summary = report.summary || {};
+      var counts = summary.confidence_counts || {};
+      if (summaryEl) {
+        summaryEl.innerHTML = "";
+        [["Total", summary.total_findings], ["Unique", summary.unique_findings],
+         ["Duplicates", summary.duplicates_removed], ["Corroborated", summary.corroborated_findings],
+         ["High", counts.high], ["Medium", counts.medium], ["Low", counts.low],
+         ["Identity", summary.identity_assessment]].forEach(function (item) {
+          if (item[1] === undefined || item[1] === null) return;
+          var box = document.createElement("div");
+          box.className = "result-stat";
+          var strong = document.createElement("strong");
+          strong.textContent = item[0];
+          box.appendChild(strong);
+          box.appendChild(document.createTextNode(String(item[1])));
+          summaryEl.appendChild(box);
+        });
+        summaryEl.hidden = false;
+      }
+
+      renderEngines(report.engines);
+
+      if (listEl) {
+        listEl.innerHTML = "";
+        (report.findings || []).slice(0, 60).forEach(function (f) {
+          var li = document.createElement("li");
+          li.className = "result-item";
+          var top = document.createElement("div");
+          top.className = "result-item-top";
+          var title = document.createElement("h4");
+          title.textContent = f.platform || f.value || "Finding";
+          var badge = document.createElement("span");
+          var confidence = f.confidence || "low";
+          badge.className = "pill " + (confidence === "high" ? "high" : confidence === "medium" ? "medium" : "low");
+          badge.textContent = confidence;
+          top.appendChild(title);
+          top.appendChild(badge);
+          li.appendChild(top);
+          var meta = document.createElement("p");
+          meta.textContent = [f.handle, (f.discovered_by || []).join(", ")].filter(Boolean).join(" \u00b7 ");
+          li.appendChild(meta);
+          var corr = f.corroboration || {};
+          if (corr.tool_count > 1 || corr.status) {
+            var xref = document.createElement("p");
+            xref.className = "xref";
+            var strong = document.createElement("b");
+            strong.textContent = (corr.status || "single") + ": ";
+            xref.appendChild(strong);
+            xref.appendChild(document.createTextNode(
+              (corr.tool_count || 0) + " engine(s), " + (corr.source_count || 0) + " source(s)"
+            ));
+            li.appendChild(xref);
+          }
+          (f.source_urls || []).slice(0, 2).forEach(function (url) {
+            var a = document.createElement("a");
+            a.href = url;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = url;
+            li.appendChild(a);
+          });
+          listEl.appendChild(li);
+        });
+        listEl.hidden = (report.findings || []).length === 0;
+      }
+
+      renderCrossRefs(report);
+      setScanStatus("Scan complete \u00b7 " + (summary.unique_findings || 0) + " unique findings \u00b7 " +
+        (summary.corroborated_findings || 0) + " corroborated \u00b7 identity: " + (summary.identity_assessment || "not_established"));
+    }
+
+    function loadReport(scanId) {
+      return apiRequest("/api/v1/scan/" + encodeURIComponent(scanId) + "/report").then(function (res) {
+        return parseResponse(res).then(function (data) {
+          if (!res.ok) {
+            if (res.status === 409) { setScanStatus("Report is not ready yet.", "error"); return; }
+            throw new Error(data.detail || ("HTTP " + res.status));
+          }
+          renderReport(data);
+        });
+      });
+    }
+
+    function startTargetScan() {
+      if (scanPoll) { clearInterval(scanPoll); scanPoll = null; }
+      var input = document.getElementById("targetInput");
+      var typeEl = document.getElementById("targetType");
+      var value = input ? input.value.trim() : "";
+      if (!value) {
+        setScanStatus("Enter an email, username or phone number.", "error");
+        if (input) input.focus();
+        showToast("Enter email, username or number");
+        return;
+      }
+      if (summaryEl) { summaryEl.hidden = true; summaryEl.innerHTML = ""; }
+      if (listEl) { listEl.hidden = true; listEl.innerHTML = ""; }
+      if (crossBlockEl) crossBlockEl.hidden = true;
+      if (identityEl) identityEl.hidden = true;
+      if (scanButton) scanButton.disabled = true;
+      setScanStatus("Starting scan for " + value + "\u2026", "busy");
+      apiRequest("/api/v1/scan", {
+        method: "POST",
+        body: JSON.stringify({
+          target: value,
+          target_type: typeEl ? typeEl.value : "auto",
+          derive_username: true
+        })
+      }).then(function (res) {
+        return parseResponse(res).then(function (accepted) {
+          if (!res.ok) throw new Error(accepted.detail || ("HTTP " + res.status));
+          var id = accepted.scan_id;
+          var ticks = 0;
+          setScanStatus("Scan " + id + " queued\u2026", "busy");
+          scanPoll = setInterval(function () {
+            ticks++;
+            apiRequest("/api/v1/scan/" + encodeURIComponent(id)).then(function (statusRes) {
+              return parseResponse(statusRes).then(function (info) {
+                if (!statusRes.ok) throw new Error(info.detail || ("HTTP " + statusRes.status));
+                renderEngines(info.engines);
+                setScanStatus("Status: " + info.status + (info.summary && info.summary.unique_findings !== undefined
+                  ? " \u00b7 " + info.summary.unique_findings + " unique findings" : ""), "busy");
+                if (info.status === "completed" || info.status === "partial" || info.status === "failed") {
+                  clearInterval(scanPoll); scanPoll = null;
+                  if (scanButton) scanButton.disabled = false;
+                  if (info.report_available) return loadReport(id);
+                  setScanStatus("Scan " + info.status + (info.error ? ": " + info.error : "") + " \u00b7 no report available",
+                    info.status === "failed" ? "error" : null);
+                } else if (ticks >= 300) {
+                  clearInterval(scanPoll); scanPoll = null;
+                  if (scanButton) scanButton.disabled = false;
+                  setScanStatus("Scan still running. Check status later: " + id, "error");
+                }
+              });
+            }).catch(function (err) {
+              clearInterval(scanPoll); scanPoll = null;
+              if (scanButton) scanButton.disabled = false;
+              setScanStatus("Error: " + err.message, "error");
+            });
+          }, 2000);
+        });
+      }).catch(function (err) {
+        if (scanButton) scanButton.disabled = false;
+        setScanStatus("Error: " + err.message, "error");
+        showToast("Scan failed: " + err.message);
+      });
+    }
+
+    function initTargetSearch() {
+      scanButton = document.getElementById("targetScanBtn");
+      statusEl = document.getElementById("targetStatus");
+      summaryEl = document.getElementById("resultSummary");
+      listEl = document.getElementById("resultList");
+      stripEl = document.getElementById("engineStrip");
+      crossBlockEl = document.getElementById("crossRefBlock");
+      crossListEl = document.getElementById("crossRefList");
+      identityEl = document.getElementById("identityNote");
+      if (!scanButton) return;
+
+      scanButton.addEventListener("click", startTargetScan);
+      var input = document.getElementById("targetInput");
+      if (input) {
+        input.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); startTargetScan(); }
+        });
+      }
+
+      /* "New investigation" buttons focus the target field and prompt for a value */
       document.addEventListener("click", function (e) {
         var btn = e.target && e.target.closest ? e.target.closest("button") : null;
         if (!btn) return;
         var label = (btn.textContent || "").replace(/\s+/g, " ").trim();
-        if (label === "New investigation") {
-          e.preventDefault();
-          e.stopPropagation();
-          showToast("Enter email, username or number");
+        if (label !== "New investigation") return;
+        e.preventDefault();
+        e.stopPropagation();
+        var view = document.getElementById("view-overview");
+        if (view && !view.classList.contains("active")) {
+          var nav = document.querySelector('.nav-item[data-view="overview"]');
+          if (nav) nav.click();
         }
+        var card = document.querySelector(".search-card");
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (input) setTimeout(function () { input.focus(); }, 250);
+        showToast("Enter email, username or number");
       });
     }
+
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", initToast);
+      document.addEventListener("DOMContentLoaded", initTargetSearch);
     } else {
-      initToast();
+      initTargetSearch();
     }
 
   })();
@@ -845,6 +1147,96 @@
   .report-foot .dl:hover { color: var(--text); border-color: var(--faint); }
   .report-foot .dl svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
+  /* ---------- Target search ---------- */
+  .search-card { margin-bottom: 14px; padding: 16px 18px 18px; }
+  .search-card .card-head { padding: 0; }
+  .field-label { display: block; margin-bottom: 4px; font-size: 10px; letter-spacing: .04em; color: var(--faint); }
+  .target-form { display: grid; grid-template-columns: minmax(0, 1fr) 130px auto; gap: 8px; margin-top: 14px; align-items: end; }
+  .target-config { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .target-input {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--panel-2); color: var(--text); font-size: 12px; outline: none;
+  }
+  .target-input::placeholder { color: var(--faint); }
+  .target-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  select.target-input { cursor: pointer; }
+  .target-status { margin: 10px 0 0; min-height: 14px; font-size: 10.5px; color: var(--muted); }
+  .target-status.error { color: var(--red); }
+  .result-summary { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .result-stat { padding: 6px 10px; border: 1px solid var(--border-soft); border-radius: 7px; background: var(--panel-2); font-size: 10px; color: var(--muted); }
+  .result-stat strong { margin-right: 4px; font-size: 12px; color: var(--text); }
+  .result-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 280px; margin: 12px 0 0; padding: 0; list-style: none; overflow-y: auto; }
+  .result-item { padding: 10px 12px; border: 1px solid var(--border-soft); border-radius: 8px; background: var(--panel-2); }
+  .result-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .result-item h4 { margin: 0; overflow: hidden; font-size: 11.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  .result-item p { margin: 5px 0 0; font-size: 10px; color: var(--muted); }
+  .result-item a { display: block; margin-top: 3px; color: var(--accent); font-size: 9.5px; overflow-wrap: anywhere; }
+  .result-item .xref { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); font-size: 9.5px; color: var(--faint); }
+  .result-item .xref b { color: var(--violet); font-weight: 600; }
+  .engine-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .engine-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border: 1px solid var(--border-soft); border-radius: 6px; background: var(--panel-2); font-size: 9.5px; color: var(--muted); }
+  .engine-chip .dot { width: 6px; height: 6px; }
+  .engine-chip.ok .dot { background: var(--green); }
+  .engine-chip.partial .dot { background: var(--amber); }
+  .engine-chip.failed .dot { background: var(--red); }
+  .engine-chip.skipped .dot { background: var(--faint); }
+  .engine-chip.running .dot { background: var(--blue); animation: pulse 1.2s ease-out infinite; }
+  @media (max-width: 1180px) {
+    .target-form { grid-template-columns: minmax(0, 1fr) 130px auto; }
+    .result-list { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 700px) {
+    .target-form { grid-template-columns: minmax(0, 1fr); }
+    .target-config { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* ---------- Target search ---------- */
+  .search-card { margin-bottom: 14px; padding: 16px 18px 18px; }
+  .search-card .card-head { padding: 0; }
+  .field-label { display: block; margin-bottom: 4px; font-size: 10px; letter-spacing: .04em; color: var(--faint); }
+  .target-form { display: grid; grid-template-columns: minmax(0, 1fr) 130px auto; gap: 8px; margin-top: 14px; align-items: end; }
+  .target-config { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .target-input {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--panel-2); color: var(--text); font-size: 12px; outline: none;
+  }
+  .target-input::placeholder { color: var(--faint); }
+  .target-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  select.target-input { cursor: pointer; }
+  .target-status { margin: 10px 0 0; min-height: 14px; font-size: 10.5px; color: var(--muted); }
+  .target-status.error { color: var(--red); }
+  .target-status.busy { color: var(--accent); }
+  .result-summary { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .result-stat { padding: 6px 10px; border: 1px solid var(--border-soft); border-radius: 7px; background: var(--panel-2); font-size: 10px; color: var(--muted); }
+  .result-stat strong { margin-right: 4px; font-size: 12px; color: var(--text); }
+  .result-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 280px; margin: 12px 0 0; padding: 0; list-style: none; overflow-y: auto; }
+  .result-item { padding: 10px 12px; border: 1px solid var(--border-soft); border-radius: 8px; background: var(--panel-2); }
+  .result-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .result-item h4 { margin: 0; overflow: hidden; font-size: 11.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  .result-item p { margin: 5px 0 0; font-size: 10px; color: var(--muted); }
+  .result-item a { display: block; margin-top: 3px; color: var(--accent); font-size: 9.5px; overflow-wrap: anywhere; }
+  .engine-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .engine-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border: 1px solid var(--border-soft); border-radius: 6px; background: var(--panel-2); font-size: 9.5px; color: var(--muted); }
+  .engine-chip .dot.ok { background: var(--green); }
+  .engine-chip .dot.failed { background: var(--red); }
+  .engine-chip .dot.partial { background: var(--amber); }
+  .engine-chip .dot.pending { background: var(--faint); }
+  .cross-ref-block { margin-top: 14px; padding-top: 13px; border-top: 1px dashed var(--border-soft); }
+  .cross-ref-block h3 { margin: 0 0 4px; font-size: 12px; font-weight: 600; }
+  .cross-ref-block > p { margin: 0 0 9px; font-size: 10px; color: var(--faint); }
+  .cross-ref-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .cross-ref-list li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 7px 10px; border: 1px solid var(--border-soft); border-radius: 7px; background: var(--panel-2); font-size: 10.5px; color: var(--muted); }
+  .cross-ref-list li strong { color: var(--text); font-weight: 600; }
+  .identity-note { margin-top: 10px; padding: 9px 11px; border: 1px solid var(--border-soft); border-left: 2px solid var(--amber); border-radius: 7px; background: var(--panel-2); font-size: 10px; color: var(--muted); }
+  @media (max-width: 1180px) {
+    .target-form { grid-template-columns: minmax(0, 1fr) 130px auto; }
+    .result-list { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 700px) {
+    .target-form { grid-template-columns: minmax(0, 1fr); }
+    .target-config { grid-template-columns: minmax(0, 1fr); }
+  }
+
   /* ---------- Toast ---------- */
   .toast {
     position: fixed;
@@ -1032,12 +1424,58 @@
               <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
               Export
             </button>
-            <button class="btn primary">
+            <button class="btn primary" id="newInvestigationBtn">
               <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
               New investigation
             </button>
           </div>
         </div>
+
+        <article class="card search-card">
+          <div class="card-head">
+            <div>
+              <h2>Target search</h2>
+              <p>Email, username or phone number &middot; 7 OSINT engines</p>
+            </div>
+            <span class="live-chip"><span class="pulse"></span> API</span>
+          </div>
+          <div class="target-form">
+            <label>
+              <span class="field-label">Target</span>
+              <input id="targetInput" class="target-input" type="text" placeholder="name@example.com, username or +12025550123" autocomplete="off" spellcheck="false">
+            </label>
+            <label>
+              <span class="field-label">Type</span>
+              <select id="targetType" class="target-input">
+                <option value="auto">Auto</option>
+                <option value="email">Email</option>
+                <option value="username">Username</option>
+                <option value="phone">Phone</option>
+              </select>
+            </label>
+            <button id="targetScanBtn" class="btn primary">Run search</button>
+            <div class="target-config">
+              <label>
+                <span class="field-label">API base URL</span>
+                <input id="apiBase" class="target-input" type="text" value="http://127.0.0.1:8000" autocomplete="off" spellcheck="false">
+              </label>
+              <label>
+                <span class="field-label">API key</span>
+                <input id="apiKey" class="target-input" type="password" value="dev-key-change-me" autocomplete="off">
+              </label>
+            </div>
+          </div>
+          <p class="target-status" id="targetStatus"></p>
+          <div class="engine-strip" id="engineStrip" hidden></div>
+          <div class="result-summary" id="resultSummary" hidden></div>
+          <ul class="result-list" id="resultList" hidden></ul>
+          <div class="cross-ref-block" id="crossRefBlock" hidden>
+            <h3>Cross-references</h3>
+            <p>Identifiers and names linked across independent engines. A link is a lead, not proof of shared ownership.</p>
+            <ul class="cross-ref-list" id="crossRefList"></ul>
+          </div>
+          <div class="identity-note" id="identityNote" hidden></div>
+        </article>
 
 <div class="kpi-grid">
           <article class="card kpi">
