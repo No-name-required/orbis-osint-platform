@@ -10,6 +10,40 @@
       var t = localStorage.getItem("orbis-theme");
       if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
     } catch (e) {}
+    /* ---------- "New investigation" button toast ---------- */
+    var toastTimer = null;
+    function showToast(message) {
+      var toastEl = document.getElementById("toast");
+      if (!toastEl) return;
+      toastEl.textContent = message;
+      toastEl.hidden = false;
+      /* force reflow so the transition always plays */
+      void toastEl.offsetWidth;
+      toastEl.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toastEl.classList.remove("show");
+        toastTimer = setTimeout(function () { toastEl.hidden = true; }, 300);
+      }, 2500);
+    }
+    function initToast() {
+      document.addEventListener("click", function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+        if (!btn) return;
+        var label = (btn.textContent || "").replace(/\s+/g, " ").trim();
+        if (label === "New investigation") {
+          e.preventDefault();
+          e.stopPropagation();
+          showToast("Enter email, username or number");
+        }
+      });
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initToast);
+    } else {
+      initToast();
+    }
+
   })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -811,6 +845,25 @@
   .report-foot .dl:hover { color: var(--text); border-color: var(--faint); }
   .report-foot .dl svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    padding: 9px 16px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--panel);
+    color: var(--text);
+    font-size: 12px;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    transition: opacity .2s ease, transform .2s ease;
+    z-index: 9999;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
   /* ---------- Responsive ---------- */
   @media (max-width: 1320px) {
     .search { width: 250px; }
@@ -986,7 +1039,7 @@
           </div>
         </div>
 
-        <div class="kpi-grid">
+<div class="kpi-grid">
           <article class="card kpi">
             <div class="kpi-top">
               <span class="kpi-label">Active investigations</span>
@@ -1885,5 +1938,6 @@
 
   })();
 </script>
+  <div id="toast" class="toast" hidden></div>
 </body>
 </html>
