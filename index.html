@@ -54,7 +54,18 @@
 
     function apiKey() {
       var el = document.getElementById("apiKey");
-      return el && el.value ? el.value.trim() : "";
+      var val = el && el.value ? el.value.trim() : "";
+      if (!val) {
+        try { val = (localStorage.getItem("orbis-api-key") || "").trim(); } catch (e) {}
+      }
+      return val;
+    }
+
+    function saveApiKey(value) {
+      try {
+        if (value) localStorage.setItem("orbis-api-key", value);
+        else localStorage.removeItem("orbis-api-key");
+      } catch (e) {}
     }
 
     function apiRequest(path, options) {
@@ -248,6 +259,13 @@
         showToast("Enter email, username or number");
         return;
       }
+      if (!apiKey()) {
+        var keyField = document.getElementById("apiKey");
+        setScanStatus("Paste your API key in the API key field.", "error");
+        if (keyField) keyField.focus();
+        showToast("API key required");
+        return;
+      }
       if (summaryEl) { summaryEl.hidden = true; summaryEl.innerHTML = ""; }
       if (listEl) { listEl.hidden = true; listEl.innerHTML = ""; }
       if (crossBlockEl) crossBlockEl.hidden = true;
@@ -264,6 +282,9 @@
       }).then(function (res) {
         return parseResponse(res).then(function (accepted) {
           if (!res.ok) throw new Error(accepted.detail || ("HTTP " + res.status));
+          /* remember the working key for this browser only */
+          var keyField = document.getElementById("apiKey");
+          if (keyField) saveApiKey(keyField.value.trim());
           var id = accepted.scan_id;
           var ticks = 0;
           setScanStatus("Scan " + id + " queued\u2026", "busy");
@@ -311,6 +332,16 @@
       crossListEl = document.getElementById("crossRefList");
       identityEl = document.getElementById("identityNote");
       if (!scanButton) return;
+
+      /* restore a previously saved API key (kept in localStorage, never in source) */
+      var keyField = document.getElementById("apiKey");
+      try {
+        var saved = (localStorage.getItem("orbis-api-key") || "").trim();
+        if (saved && keyField && !keyField.value) keyField.value = saved;
+      } catch (e) {}
+      if (keyField) {
+        keyField.addEventListener("change", function () { saveApiKey(keyField.value.trim()); });
+      }
 
       scanButton.addEventListener("click", startTargetScan);
       var input = document.getElementById("targetInput");
@@ -1461,7 +1492,7 @@
               </label>
               <label>
                 <span class="field-label">API key</span>
-                <input id="apiKey" class="target-input" type="password" value="dev-key-change-me" autocomplete="off">
+                <input id="apiKey" class="target-input" type="password" value="" placeholder="Paste your API key" autocomplete="off">
               </label>
             </div>
           </div>
