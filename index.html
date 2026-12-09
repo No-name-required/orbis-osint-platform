@@ -6,7 +6,9 @@
 <title>ORBIS — OSINT Research Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
 <script>
   (function () {
     /* ---------- Theme boot (before paint) ---------- */
@@ -117,12 +119,13 @@
     transition: background-color var(--mid), color var(--mid);
   }
 
-  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   input, select, textarea { font: inherit; color: inherit; }
-  a { color: inherit; text-decoration: none; }
+  a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
   svg { display: block; }
   ul, ol { margin: 0; padding: 0; list-style: none; }
   h1, h2, h3, h4, p { margin: 0; }
+  img { max-width: 100%; }
 
   ::selection { background: var(--inverse-bg); color: var(--inverse-fg); }
   :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 4px; }
@@ -138,9 +141,22 @@
   .app {
     display: grid;
     grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+    grid-template-rows: 100%;
     height: 100dvh;
     overflow: hidden;
   }
+
+  /* overlay for the mobile drawer — must never occupy a grid cell */
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    background: rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--mid);
+  }
+  .scrim.show { opacity: 1; pointer-events: auto; }
 
   /* ============================================================
      Sidebar
@@ -253,6 +269,20 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .saved-empty { padding: 8px 10px; font-size: 12px; color: var(--faint); }
+  .investigation-hint {
+    padding: 10px 12px;
+    border-radius: var(--r-sm);
+    background: var(--panel);
+    border: 1px solid var(--border-soft);
+    color: var(--muted);
+    font-size: 11.5px;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1.45;
+  }
+  .investigation-hint[hidden] { display: none; }
 
   .tool-item {
     display: flex; align-items: center; gap: 9px;
@@ -360,6 +390,8 @@
   .content {
     flex: 1; min-height: 0;
     overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
     scroll-behavior: smooth;
   }
 
@@ -482,9 +514,25 @@
     text-align: center;
     min-height: 18px;
     transition: color var(--fast);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
   }
   .scan-status.error { color: var(--text); }
   .scan-status.busy { color: var(--text-dim); }
+
+  /* live indicator — glowing green dot while a scan is running */
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55);
+    animation: live-glow 1.8s var(--ease) infinite;
+  }
+  .status-dot[hidden] { display: none; }
 
   /* ============================================================
      Engine strip
@@ -518,7 +566,7 @@
      Workspace panels
      ============================================================ */
   .panel-shell {
-    max-width: 1100px;
+    max-width: 1180px;
     margin: 26px auto 72px;
     padding: 0 24px;
     animation: rise 420ms var(--ease) both;
@@ -583,6 +631,15 @@
 
   /* ---- Findings ---- */
   .finding-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .show-more { display: flex; justify-content: center; padding: 8px 0 2px; }
+  .show-more .ghost-btn { padding: 9px 18px; }
+
+  /* two columns once there is room — keeps long result sets scannable */
+  @media (min-width: 1180px) {
+    .finding-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  }
+
   .finding {
     border: 1px solid var(--border);
     border-radius: var(--r-md);
@@ -590,6 +647,8 @@
     padding: 14px 16px;
     transition: border-color var(--fast), background var(--fast), transform var(--fast);
     animation: rise 300ms var(--ease) both;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 108px;
   }
   .finding:hover { border-color: var(--border-strong); background: var(--panel-2); }
   .finding-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
@@ -670,12 +729,22 @@
     padding: 14px 16px;
     transition: border-color var(--fast), background var(--fast), transform var(--fast);
     animation: rise 300ms var(--ease) both;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 96px;
   }
   .entity:hover { border-color: var(--border-strong); background: var(--panel-2); transform: translateY(-1px); }
   .entity-name { font-size: 13.5px; font-weight: 600; }
   .entity-handle { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 3px; word-break: break-all; }
   .entity-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
   .entity-engines { font-size: 10.5px; color: var(--faint); }
+  .entity-truncated {
+    grid-column: 1 / -1;
+    padding: 12px 14px;
+    border: 1px dashed var(--border);
+    border-radius: var(--r-md);
+    font-size: 11.5px; color: var(--faint);
+    text-align: center;
+  }
 
   /* ---- Report / engine table ---- */
   .table-wrap { border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
@@ -766,6 +835,11 @@
   @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
   @keyframes spin { to { transform: rotate(360deg); } }
   @keyframes shimmer { 0% { background-position: 160% 0; } 100% { background-position: -60% 0; } }
+  @keyframes live-glow {
+    0%   { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+    70%  { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+  }
 
   /* ============================================================
      Responsive
@@ -782,28 +856,96 @@
     .sidebar.open { transform: none; }
     .sidebar-close { display: grid; }
     .menu-btn { display: grid; }
-    .scrim {
-      position: fixed; inset: 0; z-index: 110;
-      background: rgba(0, 0, 0, 0.5);
-      opacity: 0; pointer-events: none;
-      transition: opacity var(--mid);
-    }
-    .scrim.show { opacity: 1; pointer-events: auto; }
   }
 
   @media (max-width: 640px) {
-    .topbar { padding: 0 14px; }
-    .hero { padding: 32px 16px 20px; }
-    .hero-sub { font-size: 13px; margin-bottom: 22px; }
-    .composer { flex-wrap: wrap; padding: 10px; border-radius: var(--r-lg); }
+    .topbar { padding: 0 14px; gap: 10px; }
+    .topbar-left { gap: 6px; min-width: 0; flex: 1; }
+    .context { flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; }
+    .context-label { font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .context-value { font-size: 11.5px; max-width: 100%; }
+    .avatar { width: 26px; height: 26px; font-size: 10px; }
+
+    .hero { padding: 28px 16px 18px; }
+    .hero-title { font-size: 22px; margin-bottom: 8px; }
+    .hero-sub { font-size: 13px; margin-bottom: 20px; }
+    .hero-hints { gap: 6px; margin-top: 18px; }
+    .hint-chip { padding: 6px 10px; font-size: 11.5px; }
+
+    /* composer: input on its own row, controls below */
+    .composer { flex-wrap: wrap; padding: 8px; border-radius: var(--r-lg); gap: 8px; }
     .composer-icon { display: none; }
-    .composer input { flex: 1 1 100%; padding: 6px 4px; }
-    .composer select { flex: 1; }
-    .panel-shell { padding: 0 16px; }
-    .engine-strip { padding: 0 16px; }
-    .stat dd { font-size: 19px; }
-    .conn-row input { width: 150px; }
-    .ghost-btn span { display: none; }
+    .composer input { flex: 1 1 100%; padding: 8px 4px; font-size: 16px; }
+    .composer select { flex: 0 0 auto; order: 2; }
+    .run-btn { order: 3; margin-left: auto; }
+
+    .conn-row { flex-wrap: wrap; gap: 6px; }
+    .conn-row input { width: 100%; max-width: 220px; }
+
+    .scan-status { font-size: 12px; margin-top: 14px; }
+
+    .engine-strip { padding: 0 16px; gap: 6px; margin-top: 18px; }
+    .engine-chip { padding: 5px 9px; font-size: 11px; }
+
+    .panel-shell { padding: 0 16px; margin: 20px auto 56px; }
+
+    /* stack the panel title above the tabs so neither is squeezed */
+    .panel-head { flex-direction: column; align-items: stretch; gap: 12px; padding-bottom: 12px; }
+    .panel-note { font-size: 11.5px; }
+
+    /* tabs become a full-width scroll strip */
+    .tabs { width: 100%; justify-content: flex-start; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn { flex: 0 0 auto; padding: 8px 14px; font-size: 12px; }
+
+    .stat-grid { margin-bottom: 18px; }
+    .stat { flex: 1 1 96px; padding: 12px 14px; }
+    .stat dt { font-size: 10px; margin-bottom: 4px; }
+    .stat dd { font-size: 18px; }
+    .stat dd small { font-size: 12px; }
+
+    .finding { padding: 12px 13px; }
+    .finding-title { font-size: 13.5px; }
+    .finding-links { gap: 5px; }
+    .source-link { max-width: 100%; }
+
+    .entity-grid { grid-template-columns: 1fr; }
+    .entity { padding: 12px 14px; }
+
+    .eng-table { min-width: 460px; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .eng-table th, .eng-table td { padding: 10px 13px; }
+
+    .notice { padding: 13px 14px; font-size: 12px; }
+  }
+
+  /* very narrow phones */
+  @media (max-width: 380px) {
+    .hero { padding: 22px 12px 16px; }
+    .hero-title { font-size: 20px; }
+    .panel-shell { padding: 0 12px; }
+    .engine-strip { padding: 0 12px; }
+    .stat { flex: 1 1 84px; padding: 11px 12px; }
+    .stat dd { font-size: 17px; }
+    .conn-row input { max-width: 170px; }
+  }
+
+  /* notched phones — keep content clear of the home indicator */
+  @supports (padding: env(safe-area-inset-bottom)) {
+    .sidebar-foot { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+    .panel-shell { margin-bottom: calc(72px + env(safe-area-inset-bottom)); }
+    .topbar { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+  }
+
+  /* coarse pointers get larger hit areas */
+  @media (pointer: coarse) {
+    .icon-btn { width: 40px; height: 40px; }
+    .run-btn { width: 42px; height: 42px; }
+    .ghost-btn { padding: 10px 13px; }
+    .tab-btn { padding: 10px 16px; }
+    .saved-item { padding: 10px; }
+    .tool-item { padding: 9px 10px; }
+    .source-link { padding: 7px 11px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -850,6 +992,10 @@
           <span class="side-count" id="savedCount">0</span>
         </div>
         <ul id="savedList"></ul>
+        <div id="investigationHint" class="investigation-hint" hidden>
+          <svg viewBox="0 0 24 24" style="width:14px;height:14px;flex:none;margin-right:6px;stroke:var(--faint);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"><path d="M12 6v6l4 4M5 5l7 7M19 5l-7 7"/></svg>
+          Click "New investigation" to enter a target name (email, username, or phone number)
+        </div>
       </section>
 
       <section class="side-section">
@@ -859,7 +1005,37 @@
         </div>
         <ul id="toolList"></ul>
       </section>
+
+      <section class="side-section" id="staticTools" style="display: none">
+        <div class="side-label">
+          <span>Tools</span>
+        </div>
+        <ul>
+          <li class="tool-item" data-tool="email">
+            <span class="dot ok" style="width:6px;height:6px;border-radius:99px;border:1.5px solid var(--text);background:var(--text)"></span>
+            <span class="tool-name">Email, Username, Phone lookup</span>
+          </li>
+          <li class="tool-item" data-tool="facial">
+            <span class="dot ok" style="width:6px;height:6px;border-radius:99px;border:1.5px solid var(--text);background:var(--text)"></span>
+            <span class="tool-name">Facial recognition</span>
+          </li>
+          <li class="tool-item" data-tool="location">
+            <span class="dot ok" style="width:6px;height:6px;border-radius:99px;border:1.5px solid var(--text);background:var(--text)"></span>
+            <span class="tool-name">Location</span>
+          </li>
+        </ul>
+      </section>
     </div>
+
+    <script>
+      // Click handlers for static tools in sidebar
+      document.querySelectorAll('#staticTools .tool-item').forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var tool = btn.getAttribute("data-tool");
+          runStaticTool(tool);
+        });
+      });
+    </script>
 
     <div class="sidebar-foot">
       <div class="api-state">
@@ -935,7 +1111,7 @@
           <button class="hint-chip" data-example="support@spotify.com">support@spotify.com</button>
         </div>
 
-        <p class="scan-status" id="targetStatus"></p>
+        <p class="scan-status" id="targetStatus"><span class="status-dot" id="statusDot" hidden></span><span id="statusText"></span></p>
       </section>
 
       <div class="engine-strip" id="engineStrip" hidden></div>
@@ -1082,10 +1258,19 @@
   var scanPoll = null;
   var currentReport = null;
   var currentScanId = null;
+  var allFindings = [];
+  var findingsShown = 0;
+  var FINDINGS_PAGE = 40;
+  var ENTITY_LIMIT = 60;
 
   function setStatus(message, kind) {
     if (!statusEl) return;
-    statusEl.textContent = message || "";
+    var textEl = document.getElementById("statusText");
+    var dotEl = document.getElementById("statusDot");
+    if (textEl) textEl.textContent = message || "";
+    else statusEl.textContent = message || "";
+    /* green live dot only while a scan is actively running */
+    if (dotEl) dotEl.hidden = (kind !== "busy");
     statusEl.className = "scan-status" + (kind ? " " + kind : "");
   }
 
@@ -1117,14 +1302,18 @@
         })
       : list;
     savedCount.textContent = String(list.length);
-    savedList.innerHTML = "";
+    var hint = document.getElementById("investigationHint");
     if (!shown.length) {
+      if (hint) hint.hidden = false;
+      savedList.innerHTML = "";
       var li = document.createElement("li");
       li.className = "saved-empty";
       li.textContent = filter ? "No matches" : "No investigations yet";
       savedList.appendChild(li);
       return;
     }
+    if (hint) hint.hidden = true;
+    savedList.innerHTML = "";
     shown.forEach(function (rec) {
       var li = document.createElement("li");
       var btn = document.createElement("button");
@@ -1172,7 +1361,39 @@
      ============================================================ */
   function renderTools(engines) {
     toolList.innerHTML = "";
-    toolCount.textContent = String((engines || []).length);
+    // 3 static tools that are always available
+    toolCount.textContent = String((engines || []).length + 3);
+    // render static tools first (always visible)
+    var staticItems = [
+      { name: "Email, Username, Phone lookup", tool: "email" },
+      { name: "Facial recognition", tool: "facial" },
+      { name: "Location", tool: "location" }
+    ];
+    staticItems.forEach(function (item) {
+      var li = document.createElement("li");
+      li.className = "tool-item";
+      li.setAttribute("data-tool", item.tool);
+      var btn = document.createElement("button");
+      btn.className = "tool-item";
+      btn.type = "button";
+      btn.setAttribute("aria-label", "Run " + item.name);
+      var dot = document.createElement("span");
+      dot.className = "dot ok";
+      dot.style.width = "6px";
+      dot.style.height = "6px";
+      dot.style.borderRadius = "99px";
+      dot.style.flex = "none";
+      dot.style.border = "1.5px solid var(--text)";
+      dot.style.background = "var(--text)";
+      var name = document.createElement("span");
+      name.className = "tool-name";
+      name.textContent = item.name;
+      btn.appendChild(dot);
+      btn.appendChild(name);
+      btn.addEventListener("click", function () { runStaticTool(item.tool); });
+      li.appendChild(btn);
+      toolList.appendChild(li);
+    });
     (engines || []).forEach(function (e) {
       var li = document.createElement("li");
       var btn = document.createElement("button");
@@ -1214,6 +1435,23 @@
       return;
     }
     startScan(value, typeEl.value, [engine.name]);
+  }
+
+  function runStaticTool(tool) {
+    var value = input.value.trim();
+    if (!value) {
+      showOrbisToast("Enter email, username or number");
+      input.focus();
+      return;
+    }
+    // Map tool names to target types
+    var typeMap = {
+      email: "email",
+      facial: "username",
+      location: "phone"
+    };
+    var targetType = typeMap[tool] || "auto";
+    startScan(value, targetType, [tool]);
   }
 
   function refreshEngines() {
@@ -1296,10 +1534,17 @@
 
   function renderFindings(findings) {
     resultList.innerHTML = "";
-    (findings || []).forEach(function (f, i) {
+    allFindings = findings || [];
+    findingsShown = 0;
+    appendFindings();
+  }
+
+  function appendFindings() {
+    var slice = allFindings.slice(findingsShown, findingsShown + FINDINGS_PAGE);
+    slice.forEach(function (f, i) {
       var li = document.createElement("li");
       li.className = "finding";
-      li.style.animationDelay = Math.min(i * 28, 500) + "ms";
+      li.style.animationDelay = Math.min(i * 28, 400) + "ms";
 
       var top = document.createElement("div");
       top.className = "finding-top";
@@ -1373,11 +1618,29 @@
 
       resultList.appendChild(li);
     });
-    if (!(findings || []).length) {
+    findingsShown += slice.length;
+
+    if (!allFindings.length) {
       var empty = document.createElement("li");
       empty.className = "empty-state";
       empty.innerHTML = "<h3>No findings</h3><p>The engines ran but returned no evidence for this target.</p>";
       resultList.appendChild(empty);
+      return;
+    }
+
+    var more = resultList.querySelector(".show-more");
+    if (more) more.remove();
+    if (findingsShown < allFindings.length) {
+      var btn = document.createElement("li");
+      btn.className = "show-more";
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "ghost-btn";
+      b.textContent = "Show " + Math.min(FINDINGS_PAGE, allFindings.length - findingsShown) +
+        " more of " + (allFindings.length - findingsShown) + " remaining";
+      b.addEventListener("click", function () { appendFindings(); });
+      btn.appendChild(b);
+      resultList.appendChild(btn);
     }
   }
 
@@ -1518,10 +1781,10 @@
       return;
     }
 
-    list.forEach(function (e, i) {
+    list.slice(0, ENTITY_LIMIT).forEach(function (e, i) {
       var div = document.createElement("div");
       div.className = "entity";
-      div.style.animationDelay = Math.min(i * 24, 480) + "ms";
+      div.style.animationDelay = Math.min(i * 24, 400) + "ms";
       var name = document.createElement("div");
       name.className = "entity-name";
       name.textContent = e.name;
@@ -1546,6 +1809,14 @@
       div.appendChild(foot);
       entityGrid.appendChild(div);
     });
+
+    if (list.length > ENTITY_LIMIT) {
+      var note = document.createElement("div");
+      note.className = "entity-truncated";
+      note.textContent = "Showing " + ENTITY_LIMIT + " of " + list.length +
+        " discovered platforms — ranked by corroboration. Full list is in the exported report.";
+      entityGrid.appendChild(note);
+    }
   }
 
   function renderAll(report, target, type) {
