@@ -1005,37 +1005,7 @@
         </div>
         <ul id="toolList"></ul>
       </section>
-
-      <section class="side-section" id="staticTools" style="display: none">
-        <div class="side-label">
-          <span>Tools</span>
-        </div>
-        <ul>
-          <li class="tool-item" data-tool="email">
-            <span class="dot ok" style="width:6px;height:6px;border-radius:99px;border:1.5px solid var(--text);background:var(--text)"></span>
-            <span class="tool-name">Email, Username, Phone lookup</span>
-          </li>
-          <li class="tool-item" data-tool="facial">
-            <span class="dot ok" style="width:6px;height:6px;border-radius:99px;border:1.5px solid var(--text);background:var(--text)"></span>
-            <span class="tool-name">Facial recognition</span>
-          </li>
-          <li class="tool-item" data-tool="location">
-            <span class="dot ok" style="width:6px;height:6px;border-radius:99px;border:1.5px solid var(--text);background:var(--text)"></span>
-            <span class="tool-name">Location</span>
-          </li>
-        </ul>
-      </section>
     </div>
-
-    <script>
-      // Click handlers for static tools in sidebar
-      document.querySelectorAll('#staticTools .tool-item').forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var tool = btn.getAttribute("data-tool");
-          runStaticTool(tool);
-        });
-      });
-    </script>
 
     <div class="sidebar-foot">
       <div class="api-state">
@@ -1361,9 +1331,9 @@
      ============================================================ */
   function renderTools(engines) {
     toolList.innerHTML = "";
-    // 3 static tools that are always available
-    toolCount.textContent = String((engines || []).length + 3);
-    // render static tools first (always visible)
+    /* Sidebar shows only the three primary tools — engine names are not listed here.
+       Engine detail stays available in the results panel engine strip. */
+    toolCount.textContent = "3";
     var staticItems = [
       { name: "Email, Username, Phone lookup", tool: "email" },
       { name: "Facial recognition", tool: "facial" },
@@ -1394,47 +1364,6 @@
       li.appendChild(btn);
       toolList.appendChild(li);
     });
-    (engines || []).forEach(function (e) {
-      var li = document.createElement("li");
-      var btn = document.createElement("button");
-      btn.className = "tool-item";
-      btn.type = "button";
-      btn.title = e.available ? ("Run with " + (e.display_name || e.name)) : (e.reason || "Unavailable");
-
-      var dot = document.createElement("span");
-      dot.className = "dot " + (e.available ? "ok" : "failed");
-      dot.style.width = "6px";
-      dot.style.height = "6px";
-      dot.style.borderRadius = "99px";
-      dot.style.flex = "none";
-      dot.style.border = "1.5px solid " + (e.available ? "var(--text)" : "var(--faint)");
-      if (e.available) dot.style.background = "var(--text)";
-
-      var name = document.createElement("span");
-      name.className = "tool-name";
-      name.textContent = e.display_name || e.name;
-
-      var ver = document.createElement("span");
-      ver.className = "tool-ver";
-      ver.textContent = e.available ? (e.version || "").split(":")[0].slice(0, 14) : "off";
-
-      btn.appendChild(dot);
-      btn.appendChild(name);
-      btn.appendChild(ver);
-      btn.addEventListener("click", function () { runWithTool(e); });
-      li.appendChild(btn);
-      toolList.appendChild(li);
-    });
-  }
-
-  function runWithTool(engine) {
-    var value = input.value.trim();
-    if (!value) {
-      showOrbisToast("Enter email, username or number");
-      input.focus();
-      return;
-    }
-    startScan(value, typeEl.value, [engine.name]);
   }
 
   function runStaticTool(tool) {
@@ -1598,6 +1527,20 @@
           links.appendChild(a);
         });
         li.appendChild(links);
+      }
+      if (f.url) {
+        var profileLink = document.createElement("a");
+        profileLink.className = "source-link";
+        profileLink.href = f.url;
+        profileLink.target = "_blank";
+        profileLink.rel = "noopener noreferrer";
+        profileLink.textContent = "Profile";
+        profileLink.title = f.title || ("Profile on " + (f.platform || "unknown"));
+        var profileIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        profileIcon.setAttribute("viewBox", "0 0 24 24");
+        profileIcon.innerHTML = '<path d="M12 3v6l4 4M5 5l7 7M19 5l-7 7"/>';
+        profileLink.insertBefore(profileIcon, profileLink.firstChild);
+        li.appendChild(profileLink);
       }
 
       var corr = f.corroboration || {};
