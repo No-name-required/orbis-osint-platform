@@ -2013,7 +2013,7 @@
     var multiCorr = summary.multi_tool_confirmed_findings || 0;
     var corrLabel = multiCorr > nativeCorr ? "Corroborated (multi-tool)" : "Corroborated";
     var corrValue = Math.max(nativeCorr, multiCorr);
-    [
+    var rows = [
       ["Total findings", summary.total_findings],
       ["Unique", summary.unique_findings],
       ["Duplicates", summary.duplicates_removed],
@@ -2021,7 +2021,13 @@
       ["High", counts.high],
       ["Medium", counts.medium],
       ["Low", counts.low]
-    ].forEach(function (pair) {
+    ];
+    var ver = summary.verification || {};
+    if (ver.urls_checked) {
+      rows.push(["Verified profiles", ver.confirmed || 0]);
+      rows.push(["Rejected hits", ver.removed || 0]);
+    }
+    rows.forEach(function (pair) {
       container.appendChild(statBox(pair[0], pair[1]));
     });
   }
@@ -2119,6 +2125,10 @@
       }
 
       var corr = f.corroboration || {};
+      var recheck = null;
+      (f.evidence || []).forEach(function (e) {
+        if (!recheck && e && e.verification) recheck = e.verification;
+      });
       if (corr.tool_count > 1 || corr.status) {
         var note = document.createElement("div");
         note.className = "xref-note";
@@ -2127,9 +2137,12 @@
         icon.innerHTML = '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>';
         note.appendChild(icon);
         var txt = document.createElement("span");
-        txt.textContent = (corr.status || "single") + " · " + (corr.tool_count || 0) +
+        var line = (corr.status || "single") + " · " + (corr.tool_count || 0) +
           " engine" + ((corr.tool_count || 0) === 1 ? "" : "s") + " · " +
           (corr.source_count || 0) + " source" + ((corr.source_count || 0) === 1 ? "" : "s");
+        if (recheck) line += " · rechecked: " + recheck.result;
+        txt.textContent = line;
+        if (recheck && recheck.detail) note.title = recheck.detail;
         note.appendChild(txt);
         li.appendChild(note);
       }
