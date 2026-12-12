@@ -305,6 +305,15 @@
   .api-base-input { width: 100%; min-width: 0; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text-dim); font-family: var(--font-mono); font-size: 10px; outline: none; transition: border-color var(--fast), color var(--fast); }
   .api-base-input:focus { border-color: var(--border-strong); color: var(--text); }
   .tool-sublist { list-style: none; margin: 0; padding: 0; }
+  .tool-group + .tool-group { margin-top: 8px; }
+
+  .img-result { display: flex; gap: 12px; align-items: flex-start; }
+  .img-thumb {
+    width: 84px; height: 84px; flex: none;
+    border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel-2); object-fit: cover;
+  }
+  .img-result-body { flex: 1; min-width: 0; }
 
   .sidebar-foot {
     border-top: 1px solid var(--border);
@@ -1027,7 +1036,34 @@
           <ul id="lookupToolList" class="tool-sublist"></ul>
         </div>
 
-        <ul id="toolList" class="tool-sublist"></ul>
+        <div class="tool-group">
+          <div class="tool-group-label">Face Lookup</div>
+          <div class="api-state tool-api-state">
+            <span class="state-dot" id="faceDot"></span>
+            <span id="faceStateText">Checking API…</span>
+          </div>
+          <div class="api-base-row">
+            <label class="api-base-label" for="faceApiBase">API endpoint</label>
+            <input id="faceApiBase" class="api-base-input" type="text" value="http://127.0.0.1:8002" spellcheck="false" aria-label="Face API base URL">
+          </div>
+          <ul id="faceToolList" class="tool-sublist"></ul>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-group-label">Location lookup</div>
+          <div class="api-state tool-api-state">
+            <span class="state-dot" id="locationDot"></span>
+            <span id="locationStateText">Checking API…</span>
+          </div>
+          <div class="api-base-row">
+            <label class="api-base-label" for="locationApiBase">API endpoint</label>
+            <input id="locationApiBase" class="api-base-input" type="text" value="http://127.0.0.1:8000" spellcheck="false" aria-label="Location API base URL">
+          </div>
+          <ul id="locationToolList" class="tool-sublist"></ul>
+        </div>
+
+        <input id="faceFileInput" type="file" accept="image/*" hidden>
+        <input id="locationFileInput" type="file" accept="image/*" hidden>
       </section>
     </div>
 
@@ -1232,12 +1268,21 @@
   var exportBtn = document.getElementById("exportBtn");
   var savedList = document.getElementById("savedList");
   var savedCount = document.getElementById("savedCount");
-  var toolList = document.getElementById("toolList");
   var lookupToolList = document.getElementById("lookupToolList");
+  var faceToolList = document.getElementById("faceToolList");
+  var locationToolList = document.getElementById("locationToolList");
   var toolCount = document.getElementById("toolCount");
   var sideSearch = document.getElementById("sideSearch");
   var apiDot = document.getElementById("apiDot");
   var apiStateText = document.getElementById("apiStateText");
+  var faceDot = document.getElementById("faceDot");
+  var faceStateText = document.getElementById("faceStateText");
+  var faceApiBase = document.getElementById("faceApiBase");
+  var locationDot = document.getElementById("locationDot");
+  var locationStateText = document.getElementById("locationStateText");
+  var locationApiBase = document.getElementById("locationApiBase");
+  var faceFileInput = document.getElementById("faceFileInput");
+  var locationFileInput = document.getElementById("locationFileInput");
   var sidebar = document.getElementById("sidebar");
   var scrim = document.getElementById("scrim");
   var heroHints = document.getElementById("heroHints");
@@ -1347,17 +1392,19 @@
      Tools panel
      ============================================================ */
   function renderTools(engines) {
-    toolList.innerHTML = "";
     if (lookupToolList) lookupToolList.innerHTML = "";
+    if (faceToolList) faceToolList.innerHTML = "";
+    if (locationToolList) locationToolList.innerHTML = "";
     /* Sidebar shows only the three primary tools — engine names are not listed here.
        Engine detail stays available in the results panel engine strip. */
     toolCount.textContent = "3";
     var staticItems = [
-      { name: "Email, Username, Phone lookup", tool: "email", primary: true },
-      { name: "Facial recognition", tool: "facial", primary: false },
-      { name: "Location", tool: "location", primary: false }
+      { name: "Email, Username, Phone lookup", tool: "email", list: lookupToolList },
+      { name: "Face Lookup", tool: "facial", list: faceToolList },
+      { name: "Location lookup", tool: "location", list: locationToolList }
     ];
     staticItems.forEach(function (item) {
+      if (!item.list) return;
       var li = document.createElement("li");
       li.className = "tool-row";
       li.setAttribute("data-tool", item.tool);
@@ -1380,20 +1427,23 @@
       btn.appendChild(name);
       btn.addEventListener("click", function () { runStaticTool(item.tool); });
       li.appendChild(btn);
-      if (item.primary && lookupToolList) lookupToolList.appendChild(li);
-      else toolList.appendChild(li);
+      item.list.appendChild(li);
     });
   }
 
   function runStaticTool(tool) {
+    if (tool === "facial") {
+      if (faceFileInput) faceFileInput.click();
+      return;
+    }
+    if (tool === "location") {
+      if (locationFileInput) locationFileInput.click();
+      return;
+    }
     var value = input.value.trim();
     if (!value) {
       showOrbisToast("Enter email, username or number");
       input.focus();
-      return;
-    }
-    if (tool === "facial" || tool === "location") {
-      showOrbisToast(tool === "facial" ? "Facial recognition is not connected yet" : "Location lookup is not connected yet");
       return;
     }
     startScan(value, "auto", null);
@@ -1417,6 +1467,498 @@
         apiDot.className = "state-dot offline";
         apiStateText.textContent = "API unavailable";
       });
+  }
+
+  /* ============================================================
+     Face Lookup + Location lookup (image tools)
+     ============================================================ */
+  var facePollTimer = null;
+
+  function subApiBase(el) {
+    var base = el && el.value ? el.value.trim() : "";
+    return base.replace(/\/+$/, "");
+  }
+
+  function setSubState(dotEl, textEl, online, message) {
+    if (dotEl) dotEl.className = "state-dot " + (online ? "online" : "offline");
+    if (textEl) textEl.textContent = message;
+  }
+
+  function refreshSubApi(kind) {
+    var isFace = kind === "face";
+    var base = isFace ? subApiBase(faceApiBase) : subApiBase(locationApiBase);
+    var dotEl = isFace ? faceDot : locationDot;
+    var textEl = isFace ? faceStateText : locationStateText;
+    if (!base) { setSubState(dotEl, textEl, false, "API unavailable"); return; }
+    fetch(base + "/api/health")
+      .then(function (res) {
+        return parseResponse(res).then(function (data) { return { ok: res.ok, data: data }; });
+      })
+      .then(function (r) {
+        if (!r.ok) { setSubState(dotEl, textEl, false, "API unavailable"); return; }
+        if (isFace) {
+          var list = r.data.providers || [];
+          var avail = list.filter(function (p) { return p.available; }).length;
+          setSubState(dotEl, textEl, true, "API connected · " + avail + "/" + list.length + " providers");
+        } else {
+          setSubState(dotEl, textEl, true, "API connected");
+        }
+      })
+      .catch(function () { setSubState(dotEl, textEl, false, "API unavailable"); });
+  }
+
+  function detailText(data) {
+    if (!data) return "";
+    var d = data.detail != null ? data.detail : data.error;
+    if (!d) return "";
+    if (typeof d === "string") return d;
+    try { return JSON.stringify(d); } catch (e) { return String(d); }
+  }
+
+  function readStatus(res) {
+    return res.text().then(function (text) {
+      var data;
+      try { data = JSON.parse(text); } catch (e) { data = { detail: text }; }
+      return { ok: res.ok, status: res.status, data: data };
+    });
+  }
+
+  function selectTab(name) {
+    Array.prototype.forEach.call(document.querySelectorAll(".tab-btn"), function (b) {
+      b.classList.toggle("active", b.dataset.tab === name);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".tab-pane"), function (p) {
+      p.classList.toggle("active", p.dataset.pane === name);
+    });
+  }
+
+  function fillStats(container, pairs) {
+    if (!container) return;
+    container.innerHTML = "";
+    pairs.forEach(function (p) { container.appendChild(statBox(p[0], p[1])); });
+  }
+
+  function sourceLink(url, label) {
+    var a = document.createElement("a");
+    a.className = "source-link";
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = label || url.replace(/^https?:\/\//, "").slice(0, 60);
+    a.title = url;
+    return a;
+  }
+
+  function beginToolRun(title, note) {
+    if (scanPoll) { clearInterval(scanPoll); scanPoll = null; }
+    if (facePollTimer) { clearInterval(facePollTimer); facePollTimer = null; }
+    currentScanId = null;
+    currentReport = null;
+    exportBtn.disabled = true;
+    panelShell.hidden = false;
+    hero.classList.add("compact");
+    heroHints.hidden = true;
+    var pt = document.getElementById("panelTitle");
+    if (pt) pt.textContent = title;
+    if (panelNote) panelNote.textContent = note || "";
+    stripEl.hidden = true;
+    stripEl.innerHTML = "";
+    if (contextValue) {
+      contextValue.textContent = title;
+      contextValue.classList.remove("idle");
+    }
+    showSkeleton();
+    selectTab("results");
+  }
+
+  function failTool(message) {
+    setStatus(message, "error");
+    showOrbisToast(message);
+    if (panelNote) panelNote.textContent = message;
+    if (resultList) {
+      resultList.innerHTML = "";
+      var li = document.createElement("li");
+      li.className = "finding";
+      li.textContent = message;
+      resultList.appendChild(li);
+    }
+  }
+
+  function faceMedia(url, base) {
+    if (!url) return "";
+    if (/^https?:\/\//i.test(url)) return url;
+    return base + (url.charAt(0) === "/" ? url : "/" + url);
+  }
+
+  function faceCard(m, base) {
+    var li = document.createElement("li");
+    li.className = "finding";
+    var wrap = document.createElement("div");
+    wrap.className = "img-result";
+
+    var imgUrl = faceMedia(m.candidate_image_url || m.image_url, base);
+    if (imgUrl) {
+      var img = document.createElement("img");
+      img.className = "img-thumb";
+      img.loading = "lazy";
+      img.src = imgUrl;
+      img.alt = "Candidate image";
+      img.onerror = function () { img.style.display = "none"; };
+      wrap.appendChild(img);
+    }
+
+    var body = document.createElement("div");
+    body.className = "img-result-body";
+
+    var top = document.createElement("div");
+    top.className = "finding-top";
+    var title = document.createElement("div");
+    title.className = "finding-title";
+    title.textContent = m.title || m.provider || "Visual match";
+    top.appendChild(title);
+    var verdict = document.createElement("span");
+    verdict.className = "pill " + (m.verdict === "strong" ? "high" : m.verdict === "possible" ? "medium" : "low");
+    verdict.textContent = m.verdict || "weak";
+    top.appendChild(verdict);
+    body.appendChild(top);
+
+    var meta = document.createElement("div");
+    meta.className = "finding-meta";
+    meta.textContent = (m.provider || "provider") + " · " +
+      (m.similarity != null ? Math.round((m.similarity || 0) * 100) + "% similarity" : "similarity n/a");
+    body.appendChild(meta);
+
+    if (m.note) {
+      var note = document.createElement("div");
+      note.className = "finding-meta";
+      note.style.marginTop = "6px";
+      note.textContent = m.note;
+      body.appendChild(note);
+    }
+
+    var links = document.createElement("div");
+    links.className = "finding-links";
+    var page = m.source_page_url || (m.provider !== "reference_collection" ? m.source_url : "");
+    if (page) links.appendChild(sourceLink(page, "Source page"));
+    if (imgUrl) links.appendChild(sourceLink(imgUrl, "Image"));
+    if (links.childNodes.length) body.appendChild(links);
+
+    wrap.appendChild(body);
+    li.appendChild(wrap);
+    return li;
+  }
+
+  function renderFaceReport(d, base, filename) {
+    var stats = d.stats || {};
+    var matches = d.matches || [];
+    var refs = d.reference_matches || [];
+    var pt = document.getElementById("panelTitle");
+    if (pt) pt.textContent = "Face Lookup";
+    if (panelNote) panelNote.textContent = matches.length + " visual match" + (matches.length === 1 ? "" : "es") +
+      " · " + refs.length + " reference match" + (refs.length === 1 ? "" : "es") + " · similarity is not identity";
+    if (contextValue) contextValue.textContent = "Face Lookup · " + (filename || "image");
+
+    fillStats(resultStats, [
+      ["Candidates found", stats.candidates_found],
+      ["Verified faces", stats.verified],
+      ["Strong", stats.strong],
+      ["Possible", stats.possible],
+      ["Reference", stats.reference_matches],
+      ["Duration", stats.duration_s != null ? stats.duration_s + "s" : "—"]
+    ]);
+
+    resultList.innerHTML = "";
+    var all = matches.concat(refs);
+    if (!all.length) {
+      var li = document.createElement("li");
+      li.className = "finding";
+      li.textContent = "No visual matches. External image providers are unavailable — add consented reference images to the local collection, or install Playwright to enable Bing/Yandex image search.";
+      resultList.appendChild(li);
+    } else {
+      all.forEach(function (m) { resultList.appendChild(faceCard(m, base)); });
+    }
+
+    fillStats(reportStats, [
+      ["Providers", Object.keys(stats.providers || {}).length],
+      ["Candidates", stats.candidates_found],
+      ["Downloaded", stats.downloaded],
+      ["Verified", stats.verified],
+      ["Duration", stats.duration_s != null ? stats.duration_s + "s" : "—"]
+    ]);
+
+    engineTable.innerHTML = "";
+    (d.providers || []).forEach(function (p) {
+      var tr = document.createElement("tr");
+      tr.title = p.reason || "";
+      [p.key || p.provider || "provider",
+       p.status || (p.available ? "ok" : "unavailable"),
+       "image",
+       p.count != null ? p.count : "—",
+       "—"].forEach(function (v) {
+        var td = document.createElement("td");
+        td.textContent = v == null ? "—" : String(v);
+        tr.appendChild(td);
+      });
+      engineTable.appendChild(tr);
+    });
+
+    crossRefList.innerHTML = "";
+    (d.errors || []).forEach(function (e) {
+      var li = document.createElement("li");
+      li.className = "xref-item";
+      var kind = document.createElement("div");
+      kind.className = "xref-kind";
+      kind.textContent = "provider error";
+      var val = document.createElement("div");
+      val.className = "xref-value";
+      val.style.fontFamily = "var(--font-sans)";
+      val.style.fontSize = "12px";
+      val.textContent = typeof e === "string" ? e : (e.reason || e.error || JSON.stringify(e));
+      li.appendChild(kind);
+      li.appendChild(val);
+      crossRefList.appendChild(li);
+    });
+    if (!crossRefList.childNodes.length) {
+      var ok = document.createElement("li");
+      ok.className = "xref-item";
+      ok.innerHTML = '<div class="xref-kind">note</div><div class="xref-value" style="font-family:var(--font-sans);font-size:12px;color:var(--muted)">No provider errors reported.</div>';
+      crossRefList.appendChild(ok);
+    }
+
+    entityGrid.innerHTML = "";
+    var noteBody = identityNote.querySelector("div");
+    noteBody.innerHTML = "";
+    var strong = document.createElement("strong");
+    strong.textContent = "Visual similarity is not identity. ";
+    noteBody.appendChild(strong);
+    noteBody.appendChild(document.createTextNode(
+      d.disclaimer || "Candidate faces are ranked by visual similarity; confirm before making any claim."
+    ));
+
+    currentReport = Object.assign({ target: "face-" + (filename || "image") }, d);
+    exportBtn.disabled = false;
+    selectTab("results");
+  }
+
+  function locationCard(c) {
+    var li = document.createElement("li");
+    li.className = "finding";
+    var top = document.createElement("div");
+    top.className = "finding-top";
+    var title = document.createElement("div");
+    title.className = "finding-title";
+    title.textContent = c.label || "Candidate location";
+    top.appendChild(title);
+    var pill = document.createElement("span");
+    pill.className = "pill " + (c.confidence_kind === "original_exif_gps" ? "high" : "medium");
+    pill.textContent = c.confidence_kind === "original_exif_gps" ? "EXIF GPS" : "estimate";
+    top.appendChild(pill);
+    li.appendChild(top);
+
+    var handle = document.createElement("div");
+    handle.className = "finding-handle";
+    handle.textContent = c.latitude + ", " + c.longitude +
+      (c.uncertainty_km != null ? " · ±" + c.uncertainty_km + " km" : "");
+    li.appendChild(handle);
+
+    var meta = document.createElement("div");
+    meta.className = "finding-meta";
+    meta.style.marginTop = "6px";
+    meta.textContent = "Rank " + (c.rank || "?") + " · score " +
+      (c.rank_score != null ? c.rank_score : "—") + " · " + (c.sources || []).join(", ");
+    li.appendChild(meta);
+
+    if (c.evidence && c.evidence.length) {
+      var ev = document.createElement("div");
+      ev.className = "finding-meta";
+      ev.style.marginTop = "6px";
+      ev.textContent = c.evidence.map(function (e) { return e.description; }).join(" ");
+      li.appendChild(ev);
+    }
+
+    var links = document.createElement("div");
+    links.className = "finding-links";
+    links.appendChild(sourceLink(
+      "https://www.openstreetmap.org/?mlat=" + c.latitude + "&mlon=" + c.longitude +
+      "#map=13/" + c.latitude + "/" + c.longitude, "Open map"));
+    (c.evidence || []).forEach(function (e) {
+      if (e.url) links.appendChild(sourceLink(e.url, e.source || "Source"));
+    });
+    li.appendChild(links);
+    return li;
+  }
+
+  function renderLocationReport(d, filename) {
+    var cands = d.candidates || [];
+    var u = d.uncertainty || {};
+    var pt = document.getElementById("panelTitle");
+    if (pt) pt.textContent = "Location lookup";
+    if (panelNote) panelNote.textContent = d.summary || (cands.length + " candidate location(s)");
+    if (contextValue) contextValue.textContent = "Location lookup · " + (filename || "image");
+
+    fillStats(resultStats, [
+      ["Candidates", cands.length],
+      ["Status", d.status || "—"],
+      ["Primary method", d.primary_method || "—"],
+      ["Uncertainty", u.top_candidate_radius_km != null ? "±" + u.top_candidate_radius_km + " km" : "—"],
+      ["Elapsed", d.elapsed_seconds != null ? d.elapsed_seconds + "s" : "—"],
+      ["Image", (d.image && d.image.width ? d.image.width + "×" + d.image.height : "—")]
+    ]);
+
+    resultList.innerHTML = "";
+    if (!cands.length) {
+      var li = document.createElement("li");
+      li.className = "finding";
+      li.textContent = (d.warnings && d.warnings.join(" ")) || "No location candidates were produced from this image.";
+      resultList.appendChild(li);
+    } else {
+      cands.forEach(function (c) { resultList.appendChild(locationCard(c)); });
+    }
+
+    fillStats(reportStats, [
+      ["Candidates", cands.length],
+      ["Primary method", d.primary_method || "—"],
+      ["EXIF GPS", d.exif && d.exif.has_original_gps ? "yes" : "no"],
+      ["OCR", d.ocr && d.ocr.available ? "yes" : "no"],
+      ["Visual model", d.capabilities && d.capabilities.visual_model ? "yes" : "no"]
+    ]);
+
+    engineTable.innerHTML = "";
+    var caps = d.capabilities || {};
+    [
+      ["metadata", caps.metadata_reader],
+      ["ocr", caps.ocr],
+      ["visual", caps.visual_model],
+      ["network", caps.network_external_evidence ? "on" : "off"]
+    ].forEach(function (row) {
+      var tr = document.createElement("tr");
+      row.forEach(function (v) {
+        var td = document.createElement("td");
+        td.textContent = v == null ? "—" : String(v);
+        tr.appendChild(td);
+      });
+      engineTable.appendChild(tr);
+    });
+
+    crossRefList.innerHTML = "";
+    (d.warnings || []).forEach(function (w) {
+      var li = document.createElement("li");
+      li.className = "xref-item";
+      var kind = document.createElement("div");
+      kind.className = "xref-kind";
+      kind.textContent = "warning";
+      var val = document.createElement("div");
+      val.className = "xref-value";
+      val.style.fontFamily = "var(--font-sans)";
+      val.style.fontSize = "12px";
+      val.textContent = w;
+      li.appendChild(kind);
+      li.appendChild(val);
+      crossRefList.appendChild(li);
+    });
+    if (!crossRefList.childNodes.length) {
+      var ok = document.createElement("li");
+      ok.className = "xref-item";
+      ok.innerHTML = '<div class="xref-kind">note</div><div class="xref-value" style="font-family:var(--font-sans);font-size:12px;color:var(--muted)">No warnings reported.</div>';
+      crossRefList.appendChild(ok);
+    }
+
+    entityGrid.innerHTML = "";
+    var noteBody = identityNote.querySelector("div");
+    noteBody.innerHTML = "";
+    var strong = document.createElement("strong");
+    strong.textContent = "Location is an estimate, not proof. ";
+    noteBody.appendChild(strong);
+    noteBody.appendChild(document.createTextNode(
+      u.explanation || "Original EXIF GPS, AI prediction and externally corroborated locations are labelled separately."
+    ));
+
+    currentReport = Object.assign({ target: "location-" + (filename || "image") }, d);
+    exportBtn.disabled = false;
+    selectTab("results");
+  }
+
+  function runFaceLookup(file) {
+    if (!file) return;
+    var base = subApiBase(faceApiBase);
+    if (!base) { showOrbisToast("Set the Face API endpoint first"); return; }
+    var consentText = "I confirm I have appropriate consent to process this image for a lawful visual-similarity search.";
+    if (!window.confirm(consentText)) {
+      showOrbisToast("Consent is required to run Face Lookup");
+      return;
+    }
+
+    beginToolRun("Face Lookup", "Uploading image…");
+    setStatus("Starting Face Lookup…", "busy");
+
+    var fd = new FormData();
+    fd.append("image", file, file.name || "upload.jpg");
+    fd.append("consent", "true");
+
+    fetch(base + "/api/face-search", { method: "POST", body: fd })
+      .then(readStatus)
+      .then(function (r) {
+        if (!r.ok) throw new Error(detailText(r.data) || ("HTTP " + r.status));
+        var jobId = r.data.job_id;
+        setStatus("Face job " + jobId + " queued…", "busy");
+        pollFaceJob(jobId, base, file.name);
+      })
+      .catch(function (err) { failTool("Face Lookup failed: " + err.message); });
+  }
+
+  function pollFaceJob(jobId, base, filename) {
+    if (facePollTimer) { clearInterval(facePollTimer); facePollTimer = null; }
+    var ticks = 0;
+    facePollTimer = setInterval(function () {
+      ticks++;
+      fetch(base + "/api/face-search/" + encodeURIComponent(jobId))
+        .then(readStatus)
+        .then(function (r) {
+          if (!r.ok) throw new Error(detailText(r.data) || ("HTTP " + r.status));
+          var d = r.data;
+          setStatus("Face " + (d.status || "processing") + "…", "busy");
+          if (d.status === "completed") {
+            clearInterval(facePollTimer); facePollTimer = null;
+            setStatus("Face Lookup complete");
+            renderFaceReport(d, base, filename);
+          } else if (d.status === "failed") {
+            clearInterval(facePollTimer); facePollTimer = null;
+            failTool("Face Lookup failed: " + (d.error || "unknown error"));
+          } else if (ticks >= 150) {
+            clearInterval(facePollTimer); facePollTimer = null;
+            failTool("Face Lookup timed out. Job id: " + jobId);
+          }
+        })
+        .catch(function (err) {
+          clearInterval(facePollTimer); facePollTimer = null;
+          failTool("Face Lookup error: " + err.message);
+        });
+    }, 2000);
+  }
+
+  function runLocationLookup(file) {
+    if (!file) return;
+    var base = subApiBase(locationApiBase);
+    if (!base) { showOrbisToast("Set the Location API endpoint first"); return; }
+
+    beginToolRun("Location lookup", "Analysing image…");
+    setStatus("Running Location lookup…", "busy");
+
+    var fd = new FormData();
+    fd.append("file", file, file.name || "upload.jpg");
+    fd.append("external_evidence", "true");
+
+    var headers = {};
+    try { headers["X-API-Key"] = apiKey(); } catch (e) {}
+
+    fetch(base + "/api/analyze", { method: "POST", body: fd, headers: headers })
+      .then(readStatus)
+      .then(function (r) {
+        if (!r.ok) throw new Error(detailText(r.data) || ("HTTP " + r.status));
+        renderLocationReport(r.data, file.name);
+        setStatus("Location lookup complete");
+      })
+      .catch(function (err) { failTool("Location lookup failed: " + err.message); });
   }
 
   /* ============================================================
@@ -2009,6 +2551,21 @@
     }
   });
 
+  if (faceFileInput) {
+    faceFileInput.addEventListener("change", function () {
+      var file = faceFileInput.files && faceFileInput.files[0];
+      faceFileInput.value = "";
+      if (file) runFaceLookup(file);
+    });
+  }
+  if (locationFileInput) {
+    locationFileInput.addEventListener("change", function () {
+      var file = locationFileInput.files && locationFileInput.files[0];
+      locationFileInput.value = "";
+      if (file) runLocationLookup(file);
+    });
+  }
+
   /* sidebar drawer */
   function openSidebar() { sidebar.classList.add("open"); scrim.classList.add("show"); }
   function closeSidebar() { sidebar.classList.remove("open"); scrim.classList.remove("show"); }
@@ -2022,7 +2579,13 @@
   apiKey();
   renderSaved();
   refreshEngines();
+  refreshSubApi("face");
+  refreshSubApi("location");
   setInterval(refreshEngines, 120000);
+  setInterval(function () {
+    refreshSubApi("face");
+    refreshSubApi("location");
+  }, 120000);
 })();
 </script>
 </body>
