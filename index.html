@@ -1109,7 +1109,7 @@
       <section class="hero" id="hero">
         <div class="hero-compact-label">New target</div>
         <h1 class="hero-title">Investigate any target</h1>
-        <p class="hero-sub">Enter an email, username or phone number. ORBIS runs seven OSINT engines in parallel and cross-references every result.</p>
+        <p class="hero-sub">Enter an email, username or phone number. ORBIS runs every available OSINT engine in parallel and cross-references the results.</p>
 
         <div class="composer-wrap">
           <form class="composer" id="searchForm" autocomplete="off">
@@ -2006,11 +2006,18 @@
   function renderStats(container, summary) {
     container.innerHTML = "";
     var counts = summary.confidence_counts || {};
+    // Native corroboration is impossible for an email scan (every result is
+    // derived from a guessed username), so the broader multi-tool count is
+    // used when it is higher.
+    var nativeCorr = summary.corroborated_findings || 0;
+    var multiCorr = summary.multi_tool_confirmed_findings || 0;
+    var corrLabel = multiCorr > nativeCorr ? "Corroborated (multi-tool)" : "Corroborated";
+    var corrValue = Math.max(nativeCorr, multiCorr);
     [
       ["Total findings", summary.total_findings],
       ["Unique", summary.unique_findings],
       ["Duplicates", summary.duplicates_removed],
-      ["Corroborated", summary.corroborated_findings],
+      [corrLabel, corrValue],
       ["High", counts.high],
       ["Medium", counts.medium],
       ["Low", counts.low]
@@ -2342,8 +2349,10 @@
     contextValue.textContent = target + (type ? " · " + type : "");
     contextValue.classList.remove("idle");
 
+    var nativeCorr = summary.corroborated_findings || 0;
+    var multiCorr = summary.multi_tool_confirmed_findings || 0;
     panelNote.textContent = (summary.unique_findings || 0) + " unique findings · " +
-      (summary.corroborated_findings || 0) + " corroborated · identity " +
+      Math.max(nativeCorr, multiCorr) + " corroborated · identity " +
       (summary.identity_assessment || "not_established");
 
     renderStats(resultStats, summary);
@@ -2463,14 +2472,20 @@
             throw new Error(data.detail || ("HTTP " + res.status));
           }
           renderAll(data, target || data.target || "target", type || data.target_type || "");
-          setStatus("Scan complete · " + ((data.summary || {}).unique_findings || 0) +
-            " unique findings · " + ((data.summary || {}).corroborated_findings || 0) + " corroborated");
+          var rsum = data.summary || {};
+          setStatus("Scan complete · " + (rsum.unique_findings || 0) +
+            " unique findings · " +
+            Math.max(rsum.corroborated_findings || 0, rsum.multi_tool_confirmed_findings || 0) +
+            " corroborated");
           saveInvestigation({
             scanId: scanId,
             target: target || data.target,
             type: type || data.target_type || "auto",
             findings: (data.summary || {}).unique_findings || 0,
-            corroborated: (data.summary || {}).corroborated_findings || 0,
+            corroborated: Math.max(
+              (data.summary || {}).corroborated_findings || 0,
+              (data.summary || {}).multi_tool_confirmed_findings || 0
+            ),
             date: new Date().toISOString()
           });
         });
