@@ -292,6 +292,7 @@
     color: var(--text-dim);
     transition: background var(--fast), color var(--fast);
   }
+  .tool-row { list-style: none; margin: 0; padding: 0; }
   .tool-item:hover { background: var(--elevated); color: var(--text); }
   .tool-name { flex: 1; min-width: 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tool-ver { font-family: var(--font-mono); font-size: 10px; color: var(--faint); }
@@ -1341,7 +1342,7 @@
     ];
     staticItems.forEach(function (item) {
       var li = document.createElement("li");
-      li.className = "tool-item";
+      li.className = "tool-row";
       li.setAttribute("data-tool", item.tool);
       var btn = document.createElement("button");
       btn.className = "tool-item";
@@ -1373,14 +1374,11 @@
       input.focus();
       return;
     }
-    // Map tool names to target types
-    var typeMap = {
-      email: "email",
-      facial: "username",
-      location: "phone"
-    };
-    var targetType = typeMap[tool] || "auto";
-    startScan(value, targetType, [tool]);
+    if (tool === "facial" || tool === "location") {
+      showOrbisToast(tool === "facial" ? "Facial recognition is not connected yet" : "Location lookup is not connected yet");
+      return;
+    }
+    startScan(value, "auto", null);
   }
 
   function refreshEngines() {
@@ -1509,11 +1507,22 @@
       meta.appendChild(engines);
       li.appendChild(meta);
 
-      var urls = f.source_urls || [];
+      var urls = [];
+      var seenUrls = {};
+      function addUrl(u) {
+        if (!u || typeof u !== "string") return;
+        var key = u.trim();
+        if (!key || seenUrls[key]) return;
+        seenUrls[key] = true;
+        urls.push(key);
+      }
+      addUrl(f.url);
+      (f.source_urls || []).forEach(addUrl);
+
       if (urls.length) {
         var links = document.createElement("div");
         links.className = "finding-links";
-        urls.slice(0, 3).forEach(function (url) {
+        urls.slice(0, 3).forEach(function (url, idx) {
           var a = document.createElement("a");
           a.className = "source-link";
           a.href = url;
@@ -1523,24 +1532,23 @@
           icon.setAttribute("viewBox", "0 0 24 24");
           icon.innerHTML = '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>';
           a.appendChild(icon);
-          a.appendChild(document.createTextNode(url.replace(/^https?:\/\//, "")));
+          var isProfile = false;
+          try {
+            var u = new URL(url);
+            var p = (u.pathname || "").replace(/\/+$/, "");
+            isProfile = p.length > 0 && p !== "/";
+          } catch (e) { isProfile = false; }
+          var label = url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+          if (idx === 0 && isProfile) {
+            a.appendChild(document.createTextNode(label));
+            a.title = "Open profile: " + url;
+          } else {
+            a.appendChild(document.createTextNode(label));
+            a.title = url;
+          }
           links.appendChild(a);
         });
         li.appendChild(links);
-      }
-      if (f.url) {
-        var profileLink = document.createElement("a");
-        profileLink.className = "source-link";
-        profileLink.href = f.url;
-        profileLink.target = "_blank";
-        profileLink.rel = "noopener noreferrer";
-        profileLink.textContent = "Profile";
-        profileLink.title = f.title || ("Profile on " + (f.platform || "unknown"));
-        var profileIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        profileIcon.setAttribute("viewBox", "0 0 24 24");
-        profileIcon.innerHTML = '<path d="M12 3v6l4 4M5 5l7 7M19 5l-7 7"/>';
-        profileLink.insertBefore(profileIcon, profileLink.firstChild);
-        li.appendChild(profileLink);
       }
 
       var corr = f.corroboration || {};
