@@ -292,6 +292,37 @@
     color: var(--text-dim);
     transition: background var(--fast), color var(--fast);
   }
+  .notebook-card {
+    margin: 0 4px;
+    padding: 10px;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--r-sm);
+    background: var(--panel);
+  }
+  .notebook-head {
+    display: flex; align-items: center; gap: 8px;
+    padding-bottom: 8px;
+  }
+  .notebook-head svg {
+    width: 15px; height: 15px; flex: none;
+    stroke: var(--muted); fill: none;
+    stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .notebook-title { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; color: var(--text-dim); }
+  .notebook-path {
+    margin-top: 8px;
+    padding: 5px 7px;
+    border-radius: 6px;
+    background: var(--panel-2);
+    font-family: var(--font-mono); font-size: 10px; color: var(--faint);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    cursor: copy;
+    transition: color var(--fast), background var(--fast);
+  }
+  .notebook-path:hover { color: var(--text); background: var(--elevated); }
+  .notebook-actions { display: flex; gap: 6px; margin-top: 8px; }
+  .notebook-actions .ghost-btn { flex: 1; justify-content: center; padding: 7px 8px; font-size: 11.5px; border-radius: 8px; }
+  .notebook-actions .ghost-btn:disabled { opacity: 0.4; cursor: not-allowed; }
   .tool-row { list-style: none; margin: 0; padding: 0; }
   .tool-item:hover { background: var(--elevated); color: var(--text); }
   .tool-name { flex: 1; min-width: 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -381,6 +412,30 @@
   .context-value.idle { color: var(--faint); font-family: var(--font-sans); }
 
   .topbar-right { display: flex; align-items: center; gap: 8px; flex: none; }
+  .export-wrap { position: relative; }
+  .export-menu {
+    position: absolute; top: calc(100% + 6px); right: 0;
+    min-width: 190px; z-index: 60;
+    padding: 5px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--panel-2);
+    box-shadow: var(--shadow-lg);
+    animation: rise 160ms var(--ease) both;
+  }
+  .export-menu[hidden] { display: none; }
+  .export-item {
+    display: flex; align-items: center; gap: 9px;
+    width: 100%; text-align: left;
+    padding: 8px 10px;
+    border-radius: var(--r-sm);
+    color: var(--text-dim);
+    font-size: 12.5px;
+    transition: background var(--fast), color var(--fast);
+  }
+  .export-item:hover { background: var(--elevated); color: var(--text); }
+  .export-item svg { width: 14px; height: 14px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .export-item .sub { display: block; margin-top: 1px; font-size: 10.5px; color: var(--faint); }
   .ghost-btn {
     display: flex; align-items: center; gap: 7px;
     padding: 7px 11px;
@@ -1019,6 +1074,28 @@
 
       <section class="side-section">
         <div class="side-label">
+          <span>Research notebook</span>
+          <span class="side-count" id="notebookCount">0</span>
+        </div>
+        <div class="notebook-card">
+          <div class="notebook-head">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <div class="notebook-title">Obsidian vault</div>
+          </div>
+          <div class="api-state tool-api-state">
+            <span class="state-dot" id="notebookDot"></span>
+            <span id="notebookState">Checking vault…</span>
+          </div>
+          <div class="notebook-path" id="notebookPath" title="Click to copy the note path">–</div>
+          <div class="notebook-actions">
+            <button class="ghost-btn" id="notebookSyncBtn" disabled title="Write the current report into the vault">Sync note</button>
+            <button class="ghost-btn" id="notebookExportBtn" disabled title="Download the Obsidian note">Export .md</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="side-section">
+        <div class="side-label">
           <span>Tools</span>
           <span class="side-count" id="toolCount">3</span>
         </div>
@@ -1097,10 +1174,22 @@
         </div>
       </div>
       <div class="topbar-right">
-        <button class="ghost-btn" id="exportBtn" disabled title="Download the current report as JSON">
-          <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
-          <span>Export</span>
-        </button>
+        <div class="export-wrap">
+          <button class="ghost-btn" id="exportBtn" disabled title="Export the current report">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
+            <span>Export</span>
+          </button>
+          <div class="export-menu" id="exportMenu" hidden>
+            <button class="export-item" data-export="note">
+              <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>Obsidian note (.md)<span class="sub">Markdown notebook entry</span></span>
+            </button>
+            <button class="export-item" data-export="json">
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+              <span>JSON report<span class="sub">Full engine output</span></span>
+            </button>
+          </div>
+        </div>
         <span class="avatar" title="Analyst">AK</span>
       </div>
     </header>
@@ -1246,6 +1335,156 @@
   }
 
   /* ============================================================
+     Obsidian research notebook
+     ============================================================ */
+  var notebookDot = document.getElementById("notebookDot");
+  var notebookState = document.getElementById("notebookState");
+  var notebookPathEl = document.getElementById("notebookPath");
+  var notebookSyncBtn = document.getElementById("notebookSyncBtn");
+  var notebookExportBtn = document.getElementById("notebookExportBtn");
+  var notebookCount = document.getElementById("notebookCount");
+  var exportMenu = document.getElementById("exportMenu");
+
+  var noteMarkdown = null;
+  var noteFilename = null;
+
+  function setNotebookState(kind, text) {
+    if (notebookDot) notebookDot.className = "state-dot " + (kind || "");
+    if (notebookState) notebookState.textContent = text;
+  }
+
+  function setNotebookPath(path) {
+    if (notebookPathEl) {
+      notebookPathEl.textContent = path || "–";
+      notebookPathEl.title = path ? "Click to copy: " + path : "Click to copy the note path";
+    }
+  }
+
+  function refreshNotebookStatus(keepDetail) {
+    if (!apiBase()) return;
+    apiRequest("/api/v1/notebook")
+      .then(function (res) { return parseResponse(res).then(function (d) { return { ok: res.ok, data: d }; }); })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.data.detail || ("HTTP " + r.data));
+        var d = r.data;
+        if (notebookCount) notebookCount.textContent = String(d.notes || 0);
+        if (keepDetail) return;
+        if (d.enabled && d.vault_exists) {
+          setNotebookState("online", (d.notes || 0) + " note" + ((d.notes || 0) === 1 ? "" : "s") + " in vault");
+        } else {
+          setNotebookState("offline", "Vault not found");
+        }
+        setNotebookPath(d.vault_dir || "");
+      })
+      .catch(function () {
+        if (!keepDetail) setNotebookState("offline", "Vault unavailable");
+      });
+  }
+
+  function buildNotebookPayload(report, target, type) {
+    var findings = [];
+    (report.findings || []).forEach(function (f) {
+      var verification = null;
+      (f.evidence || []).forEach(function (e) {
+        if (!verification && e && e.verification) {
+          verification = typeof e.verification === "string"
+            ? { result: e.verification, detail: e.verification_detail || null }
+            : e.verification;
+        }
+      });
+      findings.push({
+        finding_id: f.finding_id || null,
+        category: f.category || "unknown",
+        platform: f.platform || null,
+        handle: f.handle || null,
+        url: f.url || null,
+        title: f.title || null,
+        value: f.value || null,
+        confidence: f.confidence || "low",
+        confidence_score: f.confidence_score || 0,
+        engines: f.discovered_by || [],
+        sources: (f.source_urls || []).slice(0, 5),
+        tool_count: (f.corroboration || {}).tool_count || 0,
+        source_count: (f.corroboration || {}).source_count || 0,
+        verification: verification ? (verification.result || null) : null,
+        verification_detail: verification ? (verification.detail || null) : null
+      });
+    });
+    return {
+      target: target,
+      target_type: type || report.target_type || (report.target && report.target.type) || "auto",
+      scan_id: currentScanId,
+      findings: findings
+    };
+  }
+
+  function syncNotebook(report, target, type, quiet) {
+    if (!report) return Promise.resolve(null);
+    var payload = buildNotebookPayload(report, target, type);
+    setNotebookState("busy", "Syncing note…");
+    return apiRequest("/api/v1/notebook/sync", { method: "POST", body: JSON.stringify(payload) })
+      .then(function (res) { return parseResponse(res).then(function (d) { return { ok: res.ok, data: d }; }); })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.data.detail || ("HTTP " + r.data));
+        var d = r.data;
+        noteMarkdown = d.markdown;
+        noteFilename = d.filename;
+        setNotebookState("online", d.findings_in_note + " findings in note" +
+          (d.added ? " · " + d.added + " new" : " · up to date"));
+        setNotebookPath(d.path || "");
+        if (notebookSyncBtn) notebookSyncBtn.disabled = false;
+        if (notebookExportBtn) notebookExportBtn.disabled = false;
+        if (!quiet && d.added) showOrbisToast("Notebook: " + d.added + " new finding" + (d.added === 1 ? "" : "s") + " added");
+        refreshNotebookStatus(true);
+        return d;
+      })
+      .catch(function (err) {
+        setNotebookState("offline", "Vault unavailable");
+        if (!quiet) showOrbisToast("Notebook sync failed: " + err.message);
+        return null;
+      });
+  }
+
+  function reportTargetName(report) {
+    var t = report && report.target;
+    if (typeof t === "string") return t;
+    if (t && typeof t === "object") return t.normalized || t.original || "";
+    return "";
+  }
+
+  function downloadText(filename, text, mime) {
+    var blob = new Blob([text], { type: mime || "text/plain" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function exportNoteMarkdown() {
+    if (noteMarkdown && noteFilename) {
+      downloadText(noteFilename, noteMarkdown, "text/markdown");
+      showOrbisToast("Obsidian note exported");
+      return Promise.resolve(true);
+    }
+    if (currentReport) {
+      return syncNotebook(currentReport, reportTargetName(currentReport) || input.value.trim(), currentReport.target_type, true)
+        .then(function (d) {
+          if (d && d.markdown) {
+            downloadText(d.filename || "note.md", d.markdown, "text/markdown");
+            showOrbisToast("Obsidian note exported");
+            return true;
+          }
+          return false;
+        });
+    }
+    return Promise.resolve(false);
+  }
+
+  /* ============================================================
      Elements
      ============================================================ */
   var form = document.getElementById("searchForm");
@@ -1376,6 +1615,7 @@
           currentScanId = rec.scanId;
           currentReport = data;
           renderAll(data, rec.target, rec.type);
+          syncNotebook(data, rec.target, rec.type, true);
           setStatus("");
           renderSaved();
           closeSidebar();
@@ -2359,6 +2599,8 @@
     hero.classList.add("compact");
     heroHints.hidden = true;
     exportBtn.disabled = false;
+    if (notebookSyncBtn) notebookSyncBtn.disabled = false;
+    if (notebookExportBtn) notebookExportBtn.disabled = false;
     contextValue.textContent = target + (type ? " · " + type : "");
     contextValue.classList.remove("idle");
 
@@ -2501,6 +2743,7 @@
             ),
             date: new Date().toISOString()
           });
+          syncNotebook(data, target || data.target, type || data.target_type, true);
         });
       });
   }
@@ -2526,6 +2769,12 @@
     currentScanId = null;
     currentReport = null;
     exportBtn.disabled = true;
+    noteMarkdown = null;
+    noteFilename = null;
+    if (notebookSyncBtn) notebookSyncBtn.disabled = true;
+    if (notebookExportBtn) notebookExportBtn.disabled = true;
+    setNotebookPath("");
+    refreshNotebookStatus();
     panelShell.hidden = true;
     hero.classList.remove("compact");
     heroHints.hidden = false;
@@ -2557,19 +2806,85 @@
     });
   });
 
-  exportBtn.addEventListener("click", function () {
+  function closeExportMenu() {
+    if (!exportMenu) return;
+    exportMenu.hidden = true;
+    exportBtn.setAttribute("aria-expanded", "false");
+  }
+
+  function exportJsonReport() {
+    if (!currentReport) return false;
+    downloadText(
+      "orbis-report-" + (reportTargetName(currentReport) || "scan").replace(/[^\w.-]+/g, "_") + ".json",
+      JSON.stringify(currentReport, null, 2),
+      "application/json"
+    );
+    showOrbisToast("JSON report exported");
+    return true;
+  }
+
+  exportBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
     if (!currentReport) return;
-    var blob = new Blob([JSON.stringify(currentReport, null, 2)], { type: "application/json" });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = "orbis-report-" + (currentReport.target || "scan").replace(/[^\w.-]+/g, "_") + ".json";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showOrbisToast("Report exported");
+    if (!exportMenu) { exportJsonReport(); return; }
+    var open = exportMenu.hidden;
+    exportMenu.hidden = !open;
+    exportBtn.setAttribute("aria-expanded", String(open));
   });
+
+  if (exportMenu) {
+    exportMenu.addEventListener("click", function (e) {
+      var item = e.target.closest("[data-export]");
+      if (!item) return;
+      e.stopPropagation();
+      var kind = item.dataset.export;
+      closeExportMenu();
+      if (kind === "note") {
+        exportNoteMarkdown();
+      } else {
+        exportJsonReport();
+      }
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    if (!exportMenu || exportMenu.hidden) return;
+    if (e.target.closest(".export-wrap")) return;
+    closeExportMenu();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeExportMenu();
+  });
+
+  if (notebookSyncBtn) {
+    notebookSyncBtn.addEventListener("click", function () {
+      if (!currentReport) return;
+      syncNotebook(currentReport, reportTargetName(currentReport) || input.value.trim(), currentReport.target_type, false);
+    });
+  }
+
+  if (notebookExportBtn) {
+    notebookExportBtn.addEventListener("click", function () {
+      exportNoteMarkdown();
+    });
+  }
+
+  if (notebookPathEl) {
+    notebookPathEl.addEventListener("click", function () {
+      var text = notebookPathEl.textContent;
+      if (!text || text === "–") return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          showOrbisToast("Note path copied");
+        }).catch(function () {
+          showOrbisToast(text);
+        });
+      } else {
+        showOrbisToast(text);
+      }
+    });
+  }
 
   document.addEventListener("keydown", function (e) {
     if ((e.metaKey || e.ctrlKey) && String(e.key).toLowerCase() === "k") {
@@ -2607,6 +2922,7 @@
   apiKey();
   renderSaved();
   refreshEngines();
+  refreshNotebookStatus();
   refreshSubApi("face");
   refreshSubApi("location");
   setInterval(refreshEngines, 120000);
