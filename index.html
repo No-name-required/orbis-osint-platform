@@ -916,6 +916,529 @@
   }
 
   /* ============================================================
+     Police department explorer
+     ============================================================ */
+  .police-view {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 26px 24px 72px;
+    animation: rise 380ms var(--ease) both;
+  }
+  .police-head-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .police-eyebrow {
+    font-size: 10.5px; letter-spacing: 0.13em; text-transform: uppercase;
+    color: var(--faint);
+  }
+  .police-title-row {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+  }
+  .police-title {
+    margin: 0;
+    font-size: clamp(22px, 2.6vw, 30px);
+    font-weight: 600; letter-spacing: -0.025em; line-height: 1.15;
+  }
+  .police-sub {
+    margin: 8px 0 0;
+    max-width: 760px;
+    font-size: 13px; color: var(--muted); line-height: 1.55;
+  }
+  .police-head-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+  .police-updated { font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; }
+
+  .police-kpis {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1px; margin: 20px 0 0;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    animation: rise 420ms var(--ease) both;
+  }
+  .police-kpi { background: var(--panel); padding: 14px 16px; min-width: 0; transition: background var(--fast); }
+  .police-kpi:hover { background: var(--panel-2); }
+  .police-kpi dt {
+    margin-bottom: 6px;
+    font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--faint);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .police-kpi dd {
+    margin: 0;
+    font-size: 22px; font-weight: 600; letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .police-kpi dd small { margin-left: 4px; font-size: 11px; font-weight: 400; color: var(--faint); }
+  .police-kpi.is-text dd { font-size: 19px; }
+
+  .police-tabs {
+    display: flex; gap: 2px;
+    margin: 22px 0 18px;
+    padding: 3px;
+    width: fit-content; max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    background: var(--panel-2);
+  }
+  .police-tab {
+    padding: 7px 15px;
+    border-radius: 99px;
+    font-size: 12.5px; font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+    transition: background var(--fast), color var(--fast);
+  }
+  .police-tab:hover { color: var(--text); }
+  .police-tab.active { background: var(--inverse-bg); color: var(--inverse-fg); }
+
+  .police-pane { animation: fade 240ms var(--ease) both; }
+
+  .police-toolbar {
+    display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .police-search { position: relative; flex: 1 1 300px; min-width: 0; }
+  .police-search > svg {
+    position: absolute; left: 13px; top: 50%;
+    width: 15px; height: 15px; transform: translateY(-50%);
+    stroke: var(--faint); fill: none; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .police-search input {
+    width: 100%;
+    padding: 10px 34px 10px 38px;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    background: var(--panel);
+    font-size: 13px; color: var(--text);
+    outline: none;
+    transition: border-color var(--fast), box-shadow var(--fast), background var(--fast);
+  }
+  .police-search input::placeholder { color: var(--faint); }
+  .police-search input:focus { border-color: var(--border-strong); box-shadow: 0 0 0 3px var(--ring); }
+  .police-search-clear {
+    position: absolute; right: 7px; top: 50%;
+    width: 22px; height: 22px; transform: translateY(-50%);
+    display: grid; place-items: center;
+    border-radius: 99px; color: var(--faint);
+    transition: background var(--fast), color var(--fast);
+  }
+  .police-search-clear:hover { background: var(--elevated); color: var(--text); }
+  .police-search-clear svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+
+  .police-select {
+    appearance: none;
+    padding: 9px 30px 9px 13px;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    background-color: var(--panel);
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b8b8b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    font-size: 12.5px; color: var(--text-dim);
+    cursor: pointer;
+    max-width: 210px;
+    transition: border-color var(--fast), color var(--fast);
+  }
+  .police-select:hover { border-color: var(--border-strong); color: var(--text); }
+  .police-select:focus { outline: none; border-color: var(--border-strong); }
+  .police-count { margin-left: auto; font-size: 11.5px; color: var(--faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .police-reset { padding: 7px 12px; font-size: 11.5px; }
+
+  .police-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 432px;
+    gap: 18px;
+    align-items: start;
+  }
+  .police-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    gap: 10px;
+    min-width: 0;
+  }
+  .police-card {
+    position: relative;
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 13px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--panel);
+    text-align: left;
+    transition: transform var(--fast), border-color var(--fast), background var(--fast), box-shadow var(--fast);
+    animation: rise 300ms var(--ease) both;
+  }
+  .police-card:hover { transform: translateY(-1px); border-color: var(--border-strong); background: var(--panel-2); box-shadow: var(--shadow-sm); }
+  .police-card:active { transform: scale(0.995); }
+  .police-card.active { border-color: var(--border-strong); background: var(--elevated); }
+  .police-card.active::after {
+    content: ""; position: absolute; left: 0; top: 12px; bottom: 12px;
+    width: 2px; border-radius: 99px; background: var(--text);
+  }
+  .police-mono {
+    width: 38px; height: 38px; flex: none;
+    display: grid; place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--elevated);
+    font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+    color: var(--text-dim);
+  }
+  .police-card-body { min-width: 0; flex: 1; }
+  .police-card-name {
+    font-size: 13px; font-weight: 600; line-height: 1.3;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .police-card-meta { margin-top: 4px; font-size: 11px; color: var(--faint); }
+  .police-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; }
+  .police-card-period { font-family: var(--font-mono); font-size: 10px; color: var(--faint); }
+  .police-card-arrow { width: 13px; height: 13px; flex: none; stroke: var(--faint); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--fast), stroke var(--fast); }
+  .police-card:hover .police-card-arrow { transform: translateX(2px); stroke: var(--text); }
+
+  .police-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 2px 8px;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    background: var(--panel-2);
+    font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .police-status .dot { width: 5px; height: 5px; flex: none; border-radius: 99px; border: 1px solid var(--faint); }
+  .police-status.consented .dot { background: var(--text); border-color: var(--text); }
+  .police-status.declined .dot, .police-status.withdrawn .dot { background: transparent; border-color: var(--muted); }
+  .police-status.pending .dot { border-style: dashed; }
+
+  /* ---- Profile panel ---- */
+  .police-profile {
+    position: sticky; top: 16px;
+    max-height: calc(100vh - 92px);
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--panel);
+    padding: 18px;
+    animation: fade 220ms var(--ease) both;
+  }
+  .police-profile-empty {
+    display: flex; gap: 13px; align-items: flex-start;
+    padding: 22px 8px;
+    color: var(--muted);
+  }
+  .police-profile-empty > svg {
+    width: 26px; height: 26px; flex: none;
+    stroke: var(--faint); fill: none; stroke-width: 1.4;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .police-profile-empty strong { display: block; margin-bottom: 5px; color: var(--text-dim); font-size: 13px; font-weight: 600; }
+  .police-profile-empty p { margin: 0; font-size: 12px; line-height: 1.55; }
+
+  .police-profile-head { display: flex; gap: 12px; align-items: flex-start; padding-bottom: 15px; border-bottom: 1px solid var(--border-soft); }
+  .police-profile-head .police-mono { width: 46px; height: 46px; border-radius: 12px; font-size: 12px; }
+  .police-profile-name { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+  .police-profile-meta { margin-top: 4px; font-size: 11.5px; color: var(--faint); }
+  .police-profile-close { display: none; margin-left: auto; flex: none; }
+
+  .police-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .police-link {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 9px;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    background: var(--panel-2);
+    font-size: 10.5px; color: var(--text-dim);
+    max-width: 100%;
+    transition: border-color var(--fast), background var(--fast), color var(--fast);
+  }
+  .police-link:hover { border-color: var(--border-strong); background: var(--elevated); color: var(--text); }
+  .police-link svg { width: 11px; height: 11px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .police-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .police-contact {
+    margin-top: 14px;
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .police-contact-row {
+    display: flex; gap: 10px;
+    padding: 9px 11px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border-soft);
+    font-size: 12px;
+  }
+  .police-contact-row:last-child { border-bottom: 0; }
+  .police-contact-label {
+    width: 84px; flex: none;
+    font-size: 9.5px; letter-spacing: 0.07em; text-transform: uppercase;
+    color: var(--faint); padding-top: 2px;
+  }
+  .police-contact-value { min-width: 0; color: var(--text-dim); word-break: break-word; line-height: 1.45; }
+  .police-contact-value a { border-bottom: 1px solid var(--border); transition: border-color var(--fast); }
+  .police-contact-value a:hover { border-color: var(--border-strong); color: var(--text); }
+
+  .police-profile-stats {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px; margin-top: 14px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .police-pstat { background: var(--panel); padding: 10px 11px; }
+  .police-pstat dt { font-size: 9px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); }
+  .police-pstat dd { margin: 3px 0 0; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .police-block { margin-top: 18px; }
+  .police-block-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .police-block-title { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
+  .police-block-count { font-size: 10.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .police-block-note { margin: 0 0 8px; font-size: 11px; color: var(--faint); line-height: 1.5; }
+
+  .police-mini-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .police-mini {
+    display: flex; gap: 9px; align-items: flex-start;
+    padding: 9px 10px;
+    border: 1px solid var(--border-soft);
+    border-radius: 9px;
+    background: var(--panel-2);
+    transition: border-color var(--fast), background var(--fast);
+  }
+  .police-mini:hover { border-color: var(--border); background: var(--elevated); }
+  .police-mini-body { min-width: 0; flex: 1; }
+  .police-mini-name { font-size: 12px; font-weight: 500; line-height: 1.35; }
+  .police-mini-meta { margin-top: 2px; font-size: 10.5px; color: var(--faint); line-height: 1.4; }
+  .police-mini-link { flex: none; color: var(--faint); }
+  .police-mini-link svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .police-mini-link:hover { color: var(--text); }
+  .police-mini-avatar {
+    width: 26px; height: 26px; flex: none;
+    display: grid; place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    font-size: 9px; font-weight: 600; color: var(--muted);
+    background: var(--panel);
+  }
+  .police-mini-empty {
+    padding: 10px 11px;
+    border: 1px dashed var(--border);
+    border-radius: 9px;
+    font-size: 11px; color: var(--faint); line-height: 1.5;
+  }
+  .police-inline-btn {
+    font-size: 11px; color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1px;
+    transition: border-color var(--fast), color var(--fast);
+  }
+  .police-inline-btn:hover { color: var(--text); border-color: var(--border-strong); }
+
+  .police-consent {
+    margin-top: 14px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel-2);
+  }
+  .police-consent-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .police-consent-title { font-size: 10px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
+  .police-consent p { margin: 8px 0 0; font-size: 11px; color: var(--muted); line-height: 1.55; }
+  .police-consent-meta { margin-top: 8px; display: grid; gap: 3px; font-size: 10.5px; color: var(--faint); }
+  .police-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .police-chip {
+    padding: 2px 7px;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    background: var(--panel);
+    font-size: 9.5px; color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .police-provenance {
+    margin-top: 18px; padding-top: 12px;
+    border-top: 1px solid var(--border-soft);
+    font-size: 10px; color: var(--faint); line-height: 1.55;
+  }
+  .police-provenance a { border-bottom: 1px solid var(--border); }
+  .police-provenance a:hover { color: var(--text); }
+
+  /* ---- Datasets ---- */
+  .police-dataset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 10px;
+  }
+  .police-dataset {
+    display: flex; flex-direction: column;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--panel);
+    transition: transform var(--fast), border-color var(--fast), background var(--fast);
+    animation: rise 280ms var(--ease) both;
+  }
+  .police-dataset:hover { transform: translateY(-1px); border-color: var(--border-strong); background: var(--panel-2); }
+  .police-dataset-title { font-size: 13px; font-weight: 600; line-height: 1.35; }
+  .police-dataset-desc {
+    margin-top: 6px;
+    font-size: 11.5px; color: var(--muted); line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .police-dataset-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .police-dataset-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 12px; padding-top: 10px;
+    border-top: 1px solid var(--border-soft);
+    font-size: 10.5px; color: var(--faint);
+  }
+  .police-dataset-links { display: flex; gap: 8px; }
+  .police-dataset-links a {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10.5px; color: var(--text-dim);
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    transition: border-color var(--fast), color var(--fast), background var(--fast);
+  }
+  .police-dataset-links a:hover { border-color: var(--border-strong); color: var(--text); background: var(--elevated); }
+  .police-dataset-links svg { width: 10px; height: 10px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---- Coverage ---- */
+  .police-coverage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 14px; align-items: start; }
+  .police-src-card {
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--panel);
+    animation: rise 300ms var(--ease) both;
+  }
+  .police-src-card + .police-src-card { margin-top: 10px; }
+  .police-src-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .police-src-name { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+  .police-src-meta { margin-top: 3px; font-size: 11px; color: var(--faint); }
+  .police-src-desc { margin: 10px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+  .police-src-counts {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px; margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-soft);
+  }
+  .police-src-count dt { font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
+  .police-src-count dd { margin: 2px 0 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .police-src-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; font-size: 10px; color: var(--faint); }
+  .police-src-links { display: flex; gap: 8px; }
+  .police-src-links a { border-bottom: 1px solid var(--border); padding-bottom: 1px; }
+  .police-src-links a:hover { color: var(--text); }
+
+  .police-side-stack { display: grid; gap: 10px; }
+  .police-summary {
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--panel);
+  }
+  .police-summary-title { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
+  .police-big-stat { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
+  .police-big-stat strong { font-size: 30px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .police-big-stat span { font-size: 11px; color: var(--faint); }
+  .police-bar-list { display: grid; gap: 9px; margin-top: 13px; }
+  .police-bar-row { display: grid; gap: 4px; }
+  .police-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10.5px; color: var(--muted); }
+  .police-bar-top b { font-weight: 500; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .police-bar { height: 5px; border-radius: 99px; background: var(--elevated); overflow: hidden; }
+  .police-bar > span { display: block; height: 100%; border-radius: 99px; background: var(--text); transition: width var(--slow); }
+  .police-policy { margin: 12px 0 0; font-size: 10.5px; color: var(--faint); line-height: 1.55; border-left: 2px solid var(--border); padding-left: 9px; }
+  .police-mini-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .police-mini-table td { padding: 6px 0; border-bottom: 1px solid var(--border-soft); font-size: 11px; color: var(--muted); vertical-align: top; }
+  .police-mini-table tr:last-child td { border-bottom: 0; }
+  .police-mini-table td:last-child { text-align: right; color: var(--text-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .police-run-status { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .police-run-status .dot { width: 5px; height: 5px; border-radius: 99px; background: var(--faint); }
+  .police-run-status.completed .dot, .police-run-status.partial .dot { background: var(--text); }
+
+  /* ---- Loading, empty and error states ---- */
+  .police-skel {
+    height: 84px;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--r-md);
+    background: linear-gradient(100deg, var(--panel) 30%, var(--panel-2) 50%, var(--panel) 70%);
+    background-size: 220% 100%;
+    animation: shimmer 1.3s linear infinite;
+  }
+  .police-skel.tall { height: 180px; }
+  .police-skel.line { height: 14px; border: 0; border-radius: 6px; }
+  .police-empty {
+    grid-column: 1 / -1;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    padding: 46px 20px;
+    border: 1px dashed var(--border);
+    border-radius: var(--r-lg);
+    text-align: center;
+    color: var(--muted);
+  }
+  .police-empty svg { width: 24px; height: 24px; stroke: var(--faint); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .police-empty strong { font-size: 13px; font-weight: 600; color: var(--text-dim); }
+  .police-empty p { margin: 0; max-width: 340px; font-size: 11.5px; line-height: 1.55; }
+  .police-error { border-style: solid; }
+
+  @media (max-width: 1180px) {
+    .police-layout { grid-template-columns: minmax(0, 1fr) 380px; }
+    .police-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 960px) {
+    .police-view { padding: 20px 18px 60px; }
+    .police-layout { grid-template-columns: minmax(0, 1fr); }
+    .police-profile {
+      position: fixed; top: 54px; left: 0; right: 0; bottom: 0;
+      z-index: 110;
+      max-height: none;
+      border: 0; border-radius: 0;
+      padding: 18px 18px 64px;
+      background: var(--bg);
+      transform: translateY(100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform var(--mid), opacity var(--mid);
+      animation: none;
+    }
+    .police-profile.open { transform: none; opacity: 1; pointer-events: auto; }
+    .police-profile-close { display: grid; }
+    .police-coverage { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (max-width: 640px) {
+    .police-view { padding: 16px 14px 56px; }
+    .police-title { font-size: 24px; }
+    .police-head-actions { width: 100%; justify-content: space-between; }
+    .police-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .police-grid { grid-template-columns: minmax(0, 1fr); }
+    .police-toolbar { gap: 8px; }
+    .police-search { flex-basis: 100%; }
+    .police-select { flex: 1 1 40%; max-width: none; }
+    .police-count { flex-basis: 100%; margin-left: 0; }
+    .police-reset { order: 3; }
+    .police-tabs { width: 100%; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .police-tabs::-webkit-scrollbar { display: none; }
+    .police-tab { flex: 0 0 auto; padding: 8px 14px; font-size: 12px; }
+    .police-dataset-grid { grid-template-columns: minmax(0, 1fr); }
+    .police-src-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .police-profile-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 380px) {
+    .police-view { padding: 14px 12px 52px; }
+    .police-kpi { padding: 12px; }
+    .police-kpi dd { font-size: 19px; }
+  }
+
+  /* ============================================================
      Responsive
      ============================================================ */
   @media (max-width: 960px) {
@@ -1139,6 +1662,19 @@
           <ul id="locationToolList" class="tool-sublist"></ul>
         </div>
 
+        <div class="tool-group">
+          <div class="tool-group-label">Police Lookup</div>
+          <div class="api-state tool-api-state">
+            <span class="state-dot" id="policeDot"></span>
+            <span id="policeStateText">Checking API…</span>
+          </div>
+          <div class="api-base-row">
+            <label class="api-base-label" for="policeApiBase">API endpoint</label>
+            <input id="policeApiBase" class="api-base-input" type="text" value="http://127.0.0.1:8003" spellcheck="false" aria-label="Police API base URL">
+          </div>
+          <ul id="policeToolList" class="tool-sublist"></ul>
+        </div>
+
         <input id="faceFileInput" type="file" accept="image/*" hidden>
         <input id="locationFileInput" type="file" accept="image/*" hidden>
       </section>
@@ -1268,6 +1804,103 @@
           <div class="entity-grid" id="entityGrid"></div>
         </div>
       </div>
+
+      <!-- ============================ POLICE EXPLORER ============================ -->
+      <section class="police-view" id="policeView" hidden aria-label="Police department explorer">
+        <div class="police-head">
+          <div class="police-head-top">
+            <button class="icon-btn" id="policeBackBtn" aria-label="Back to investigation" title="Back to investigation">
+              <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            </button>
+            <span class="police-eyebrow">Public records · United Kingdom</span>
+          </div>
+          <div class="police-title-row">
+            <h2 class="police-title">Police department explorer</h2>
+            <div class="police-head-actions">
+              <span class="police-updated" id="policeUpdated">—</span>
+              <button class="ghost-btn" id="policeRefreshBtn" title="Refresh police data">
+                <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
+                <span>Refresh</span>
+              </button>
+            </div>
+          </div>
+          <p class="police-sub">Search official force profiles, local policing teams, publicly named officers, participation status and open datasets. Every record links back to its published source.</p>
+          <dl class="police-kpis" id="policeKpis"></dl>
+        </div>
+
+        <div class="police-tabs" id="policeTabs" role="tablist" aria-label="Police data views">
+          <button class="police-tab active" data-ptab="departments" role="tab" aria-selected="true">Departments</button>
+          <button class="police-tab" data-ptab="officers" role="tab" aria-selected="false">Officers</button>
+          <button class="police-tab" data-ptab="datasets" role="tab" aria-selected="false">Datasets</button>
+          <button class="police-tab" data-ptab="coverage" role="tab" aria-selected="false">Coverage &amp; consent</button>
+        </div>
+
+        <div class="police-pane" data-ppane="departments">
+          <div class="police-toolbar">
+            <div class="police-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+              <input id="policeSearch" type="search" placeholder="Search departments by name…" aria-label="Search police departments" autocomplete="off">
+              <button class="police-search-clear" id="policeSearchClear" aria-label="Clear search" hidden>
+                <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+            </div>
+            <select class="police-select" id="policeCountry" aria-label="Filter by country">
+              <option value="">All countries</option>
+            </select>
+            <select class="police-select" id="policeRegion" aria-label="Filter by region">
+              <option value="">All regions</option>
+            </select>
+            <button class="ghost-btn police-reset" id="policeResetBtn" hidden>Reset</button>
+            <span class="police-count" id="policeCount">—</span>
+          </div>
+          <div class="police-layout">
+            <div class="police-grid" id="policeList" aria-live="polite"></div>
+            <aside class="police-profile" id="policeProfile" aria-label="Department profile">
+              <div class="police-profile-empty" id="policeProfileEmpty">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9.5 11.5l1.8 1.8 3.4-3.6"/></svg>
+                <div>
+                  <strong>Select a department</strong>
+                  <p>Choose a force to see contact details, local teams, publicly named officers, participation status and datasets.</p>
+                </div>
+              </div>
+              <div id="policeProfileBody" hidden></div>
+            </aside>
+          </div>
+        </div>
+
+        <div class="police-pane" data-ppane="officers" hidden>
+          <div class="police-toolbar">
+            <div class="police-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+              <input id="policeOfficerSearch" type="search" placeholder="Search publicly named officers…" aria-label="Search publicly named officers" autocomplete="off">
+            </div>
+            <select class="police-select" id="policeOfficerCountry" aria-label="Filter officers by country">
+              <option value="">All countries</option>
+            </select>
+            <button class="ghost-btn police-reset" id="policeOfficerForce" hidden></button>
+            <span class="police-count" id="policeOfficerCount">—</span>
+          </div>
+          <div class="police-dataset-grid" id="policeOfficerList"></div>
+        </div>
+
+        <div class="police-pane" data-ppane="datasets" hidden>
+          <div class="police-toolbar">
+            <div class="police-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+              <input id="policeDatasetSearch" type="search" placeholder="Search datasets and publications…" aria-label="Search datasets" autocomplete="off">
+            </div>
+            <select class="police-select" id="policeDatasetCategory" aria-label="Filter datasets by category">
+              <option value="">All categories</option>
+            </select>
+            <span class="police-count" id="policeDatasetCount">—</span>
+          </div>
+          <div class="police-dataset-grid" id="policeDatasetList"></div>
+        </div>
+
+        <div class="police-pane" data-ppane="coverage" hidden>
+          <div class="police-coverage" id="policeCoverage"></div>
+        </div>
+      </section>
     </main>
   </div>
 </div>
@@ -1520,6 +2153,35 @@
   var locationDot = document.getElementById("locationDot");
   var locationStateText = document.getElementById("locationStateText");
   var locationApiBase = document.getElementById("locationApiBase");
+  var policeApiBase = document.getElementById("policeApiBase");
+  var policeDot = document.getElementById("policeDot");
+  var policeStateText = document.getElementById("policeStateText");
+  var policeToolList = document.getElementById("policeToolList");
+  var policeView = document.getElementById("policeView");
+  var policeKpis = document.getElementById("policeKpis");
+  var policeUpdated = document.getElementById("policeUpdated");
+  var policeList = document.getElementById("policeList");
+  var policeProfile = document.getElementById("policeProfile");
+  var policeProfileEmpty = document.getElementById("policeProfileEmpty");
+  var policeProfileBody = document.getElementById("policeProfileBody");
+  var policeSearchInput = document.getElementById("policeSearch");
+  var policeSearchClear = document.getElementById("policeSearchClear");
+  var policeCountry = document.getElementById("policeCountry");
+  var policeRegion = document.getElementById("policeRegion");
+  var policeResetBtn = document.getElementById("policeResetBtn");
+  var policeCount = document.getElementById("policeCount");
+  var policeOfficerSearch = document.getElementById("policeOfficerSearch");
+  var policeOfficerCountry = document.getElementById("policeOfficerCountry");
+  var policeOfficerForce = document.getElementById("policeOfficerForce");
+  var policeOfficerList = document.getElementById("policeOfficerList");
+  var policeOfficerCount = document.getElementById("policeOfficerCount");
+  var policeDatasetSearch = document.getElementById("policeDatasetSearch");
+  var policeDatasetCategory = document.getElementById("policeDatasetCategory");
+  var policeDatasetList = document.getElementById("policeDatasetList");
+  var policeDatasetCount = document.getElementById("policeDatasetCount");
+  var policeCoverageEl = document.getElementById("policeCoverage");
+  var policeRefreshBtn = document.getElementById("policeRefreshBtn");
+  var policeBackBtn = document.getElementById("policeBackBtn");
   var faceFileInput = document.getElementById("faceFileInput");
   var locationFileInput = document.getElementById("locationFileInput");
   var sidebar = document.getElementById("sidebar");
@@ -1635,13 +2297,15 @@
     if (lookupToolList) lookupToolList.innerHTML = "";
     if (faceToolList) faceToolList.innerHTML = "";
     if (locationToolList) locationToolList.innerHTML = "";
-    /* Sidebar shows only the three primary tools — engine names are not listed here.
+    if (policeToolList) policeToolList.innerHTML = "";
+    /* Sidebar shows only the four primary tools — engine names are not listed here.
        Engine detail stays available in the results panel engine strip. */
-    toolCount.textContent = "3";
+    toolCount.textContent = "4";
     var staticItems = [
       { name: "Email, Username, Phone lookup", tool: "email", list: lookupToolList },
       { name: "Face Lookup", tool: "facial", list: faceToolList },
-      { name: "Location lookup", tool: "location", list: locationToolList }
+      { name: "Location lookup", tool: "location", list: locationToolList },
+      { name: "Police Lookup", tool: "police", list: policeToolList }
     ];
     staticItems.forEach(function (item) {
       if (!item.list) return;
@@ -1678,6 +2342,10 @@
     }
     if (tool === "location") {
       if (locationFileInput) locationFileInput.click();
+      return;
+    }
+    if (tool === "police") {
+      openPoliceView();
       return;
     }
     var value = input.value.trim();
@@ -1746,6 +2414,1287 @@
       })
       .catch(function () { setSubState(dotEl, textEl, false, "API unavailable"); });
   }
+
+  /* ============================================================
+     Police department explorer
+     ============================================================ */
+  var policeState = {
+    stats: null,
+    sources: null,
+    statsPromise: null,
+    forces: [],
+    total: 0,
+    forcesSeq: 0,
+    profileSeq: 0,
+    selectedId: null,
+    regionMap: {},
+    countries: [],
+    tab: "departments",
+    datasetsLoaded: false,
+    datasetTotal: 0,
+    datasetsSeq: 0,
+    officersLoaded: false,
+    officerTotal: 0,
+    officersSeq: 0
+  };
+
+  function policeEl(tag, className, text) {
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined && text !== null) el.textContent = String(text);
+    return el;
+  }
+
+  function policeSvg(paths) {
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.innerHTML = paths;
+    return svg;
+  }
+
+  function policeFmtNumber(value) {
+    var n = Number(value);
+    if (!isFinite(n)) return "—";
+    return n.toLocaleString("en-GB");
+  }
+
+  function policeFmtBytes(bytes) {
+    var n = Number(bytes);
+    if (!n || n < 0) return "";
+    var units = ["B", "KB", "MB", "GB", "TB"];
+    var i = 0;
+    while (n >= 1024 && i < units.length - 1) { n = n / 1024; i++; }
+    var rounded = (i === 0 || n >= 10) ? Math.round(n) : n.toFixed(1);
+    return rounded + " " + units[i];
+  }
+
+  function policeFmtDate(value, withTime) {
+    if (!value) return "—";
+    var d = new Date(value);
+    if (isNaN(d.getTime())) return String(value);
+    var opts = { day: "numeric", month: "short", year: "numeric" };
+    if (withTime) { opts.hour = "2-digit"; opts.minute = "2-digit"; }
+    return d.toLocaleDateString("en-GB", opts);
+  }
+
+  function policeLabel(value) {
+    var text = String(value === undefined || value === null ? "" : value).replace(/[_-]+/g, " ").trim();
+    if (!text) return "Unknown";
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  function policeSafeUrl(url) {
+    var value = String(url || "").trim();
+    return /^https?:\/\//i.test(value) ? value : "";
+  }
+
+  function policeQs(params) {
+    var parts = [];
+    Object.keys(params).forEach(function (key) {
+      var value = params[key];
+      if (value === null || value === undefined || value === "") return;
+      parts.push(encodeURIComponent(key) + "=" + encodeURIComponent(value));
+    });
+    return parts.join("&");
+  }
+
+  function policeGet(path) {
+    var base = subApiBase(policeApiBase);
+    if (!base) return Promise.reject(new Error("Set the Police API endpoint first"));
+    return fetch(base + path).then(function (res) {
+      return res.text().then(function (text) {
+        var data;
+        try { data = JSON.parse(text); } catch (e) { data = { detail: text }; }
+        if (!res.ok) throw new Error(detailText(data) || ("HTTP " + res.status));
+        return data;
+      });
+    });
+  }
+
+  function policeExternal(container, url, label, icon) {
+    var href = policeSafeUrl(url);
+    if (!href) return null;
+    var a = document.createElement("a");
+    a.className = "police-link";
+    a.href = href;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.title = href;
+    if (icon) a.appendChild(policeSvg(icon));
+    var span = policeEl("span", "", label);
+    a.appendChild(span);
+    container.appendChild(a);
+    return a;
+  }
+
+  function policeSkeletonCards(container, count, tall) {
+    if (!container) return;
+    container.innerHTML = "";
+    for (var i = 0; i < count; i++) {
+      var sk = policeEl("div", "police-skel" + (tall ? " tall" : ""));
+      sk.style.animationDelay = (i * 40) + "ms";
+      container.appendChild(sk);
+    }
+  }
+
+  function policeEmptyState(container, title, message, actionLabel, action) {
+    if (!container) return;
+    container.innerHTML = "";
+    var box = policeEl("div", "police-empty");
+    box.appendChild(policeSvg('<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9.5 11.5l1.8 1.8 3.4-3.6"/>'));
+    box.appendChild(policeEl("strong", "", title));
+    box.appendChild(policeEl("p", "", message));
+    if (actionLabel && typeof action === "function") {
+      var btn = policeEl("button", "ghost-btn", actionLabel);
+      btn.type = "button";
+      btn.addEventListener("click", action);
+      box.appendChild(btn);
+    }
+    container.appendChild(box);
+  }
+
+  function policeInitials(name) {
+    var words = String(name || "").split(/\s+/).filter(function (word) {
+      return word && !/^(the|police|constabulary|service|force|and|of)$/i.test(word);
+    });
+    if (!words.length) words = String(name || "PD").split(/\s+/).filter(Boolean);
+    return words.slice(0, 2).map(function (word) {
+      return word.charAt(0).toUpperCase();
+    }).join("") || "PD";
+  }
+
+  function policeStatusBadge(status) {
+    var badge = policeEl("span", "police-status " + (status || "not_recorded"));
+    badge.appendChild(policeEl("span", "dot"));
+    badge.appendChild(document.createTextNode(policeLabel(status || "not_recorded")));
+    return badge;
+  }
+
+  function refreshPoliceStatus() {
+    var base = subApiBase(policeApiBase);
+    if (!base) {
+      setSubState(policeDot, policeStateText, false, "API unavailable");
+      return Promise.resolve(false);
+    }
+    return fetch(base + "/health")
+      .then(function (res) { return readStatus(res); })
+      .then(function (r) {
+        if (!r.ok || !r.data || r.data.status !== "ok") {
+          setSubState(policeDot, policeStateText, false, "API unavailable");
+          return false;
+        }
+        var suffix = policeState.stats && policeState.stats.totals
+          ? " · " + policeFmtNumber(policeState.stats.totals.forces) + " forces"
+          : "";
+        setSubState(policeDot, policeStateText, true, "API connected" + suffix);
+        return true;
+      })
+      .catch(function () {
+        setSubState(policeDot, policeStateText, false, "API unavailable");
+        return false;
+      });
+  }
+
+  function openPoliceView() {
+    if (!policeView) return;
+    closeSidebar();
+    policeView.hidden = false;
+    hero.hidden = true;
+    panelShell.hidden = true;
+    stripEl.hidden = true;
+    exportBtn.disabled = true;
+    contextValue.textContent = "Police departments · United Kingdom";
+    contextValue.classList.remove("idle");
+    document.getElementById("content").scrollTo({ top: 0, behavior: "smooth" });
+    refreshPoliceStatus();
+    loadPoliceStats().catch(function () {});
+    loadPoliceForces();
+    if (policeState.tab === "coverage") renderPoliceCoverage();
+    setTimeout(function () {
+      if (policeSearchInput && !policeSearchInput.value) policeSearchInput.focus();
+    }, 180);
+  }
+
+  function hidePoliceView() {
+    if (!policeView) return;
+    policeView.hidden = true;
+    if (policeProfile) policeProfile.classList.remove("open");
+    if (hero) hero.hidden = false;
+  }
+
+  function closePoliceView() {
+    if (!policeView || policeView.hidden) return;
+    policeView.hidden = true;
+    if (policeProfile) policeProfile.classList.remove("open");
+    hero.hidden = false;
+    if (currentReport) {
+      hero.classList.add("compact");
+      panelShell.hidden = false;
+      exportBtn.disabled = false;
+      var name = reportTargetName(currentReport);
+      contextValue.textContent = name + (currentReport.target_type ? " · " + currentReport.target_type : "");
+      contextValue.classList.remove("idle");
+    } else {
+      hero.classList.remove("compact");
+      panelShell.hidden = true;
+      exportBtn.disabled = true;
+      contextValue.textContent = "No active target";
+      contextValue.classList.add("idle");
+    }
+    document.getElementById("content").scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function setPoliceTab(name) {
+    policeState.tab = name;
+    Array.prototype.forEach.call(document.querySelectorAll(".police-tab"), function (tab) {
+      var active = tab.dataset.ptab === name;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".police-pane"), function (pane) {
+      pane.hidden = pane.dataset.ppane !== name;
+    });
+    if (name === "datasets" && !policeState.datasetsLoaded) loadPoliceDatasets();
+    if (name === "officers" && !policeState.officersLoaded) loadPoliceOfficers();
+    if (name === "coverage") renderPoliceCoverage();
+  }
+
+  function loadPoliceStats() {
+    if (policeState.statsPromise) return policeState.statsPromise;
+    policeState.statsPromise = Promise.all([
+      policeGet("/api/v1/statistics"),
+      policeGet("/api/v1/sources").catch(function () { return null; })
+    ]).then(function (results) {
+      policeState.stats = results[0];
+      policeState.sources = results[1];
+      policeState.statsPromise = null;
+      buildPoliceFilterOptions(results[0]);
+      renderPoliceKpis();
+      renderPoliceCoverage();
+      if (policeUpdated) policeUpdated.textContent = "Updated " + policeFmtDate(results[0].generated_at);
+      refreshPoliceStatus();
+      return results[0];
+    }).catch(function (err) {
+      policeState.statsPromise = null;
+      if (policeUpdated) policeUpdated.textContent = "Police API unavailable";
+      if (policeKpis) {
+        policeKpis.innerHTML = "";
+        var wrap = policeEl("div", "police-kpi is-text");
+        wrap.appendChild(policeEl("dt", "", "Connection"));
+        wrap.appendChild(policeEl("dd", "", "Unavailable"));
+        policeKpis.appendChild(wrap);
+      }
+      throw err;
+    });
+    return policeState.statsPromise;
+  }
+
+  function policeKpi(label, value, small, isText) {
+    var cell = policeEl("div", "police-kpi" + (isText ? " is-text" : ""));
+    cell.appendChild(policeEl("dt", "", label));
+    var dd = policeEl("dd", "", value);
+    if (small) dd.appendChild(policeEl("small", "", small));
+    cell.appendChild(dd);
+    return cell;
+  }
+
+  function renderPoliceKpis() {
+    if (!policeKpis || !policeState.stats) return;
+    var totals = policeState.stats.totals || {};
+    var datasets = policeState.stats.datasets || {};
+    var participation = policeState.stats.participation || {};
+    policeKpis.innerHTML = "";
+    policeKpis.appendChild(policeKpi("Forces", policeFmtNumber(totals.forces || 0)));
+    policeKpis.appendChild(policeKpi("Departments", policeFmtNumber(totals.departments || 0)));
+    policeKpis.appendChild(policeKpi("Named officers", policeFmtNumber(totals.officers || 0)));
+    policeKpis.appendChild(policeKpi("Datasets", policeFmtNumber(totals.datasets || 0)));
+    policeKpis.appendChild(policeKpi(
+      "Consent records",
+      policeFmtNumber(participation.register_entries || 0),
+      (participation.consented || 0) + " consented"
+    ));
+    policeKpis.appendChild(policeKpi("Latest data", datasets.latest_period || "—", "", true));
+  }
+
+  function buildPoliceFilterOptions(stats) {
+    var countries = (stats && stats.by_country) || [];
+    policeState.countries = countries;
+    policeState.regionMap = {};
+    ((stats && stats.by_region) || []).forEach(function (row) {
+      if (!row || !row.country || !row.region) return;
+      if (!policeState.regionMap[row.country]) policeState.regionMap[row.country] = [];
+      policeState.regionMap[row.country].push(row);
+    });
+
+    if (policeCountry) {
+      policeCountry.innerHTML = "";
+      policeCountry.appendChild(new Option("All countries", ""));
+      countries.forEach(function (row) {
+        policeCountry.appendChild(new Option(row.country + " (" + row.forces + ")", row.country));
+      });
+    }
+    if (policeOfficerCountry) {
+      policeOfficerCountry.innerHTML = "";
+      policeOfficerCountry.appendChild(new Option("All countries", ""));
+      countries.forEach(function (row) {
+        policeOfficerCountry.appendChild(new Option(row.country, row.country));
+      });
+    }
+    rebuildPoliceRegions();
+
+    var categories = (stats && stats.datasets && stats.datasets.by_category) || {};
+    if (policeDatasetCategory) {
+      policeDatasetCategory.innerHTML = "";
+      policeDatasetCategory.appendChild(new Option("All categories", ""));
+      Object.keys(categories).sort().forEach(function (key) {
+        policeDatasetCategory.appendChild(new Option(policeLabel(key) + " (" + categories[key] + ")", key));
+      });
+    }
+  }
+
+  function rebuildPoliceRegions() {
+    if (!policeRegion) return;
+    var country = policeCountry ? policeCountry.value : "";
+    var rows = [];
+    if (country) {
+      rows = policeState.regionMap[country] || [];
+    } else {
+      Object.keys(policeState.regionMap).forEach(function (key) {
+        rows = rows.concat(policeState.regionMap[key] || []);
+      });
+    }
+    rows.sort(function (a, b) { return String(a.region).localeCompare(String(b.region)); });
+    var previous = policeRegion.value;
+    policeRegion.innerHTML = "";
+    policeRegion.appendChild(new Option(country ? "All regions" : "All regions", ""));
+    rows.forEach(function (row) {
+      policeRegion.appendChild(new Option(row.region + " (" + row.forces + ")", row.region));
+    });
+    if (previous && rows.some(function (row) { return row.region === previous; })) {
+      policeRegion.value = previous;
+    }
+  }
+
+  function policeMarkFilters() {
+    var hasQuery = policeSearchInput && policeSearchInput.value.trim();
+    var hasCountry = policeCountry && policeCountry.value;
+    var hasRegion = policeRegion && policeRegion.value;
+    var active = !!(hasQuery || hasCountry || hasRegion);
+    if (policeResetBtn) policeResetBtn.hidden = !active;
+    if (policeSearchClear) policeSearchClear.hidden = !hasQuery;
+  }
+
+  function loadPoliceForces() {
+    if (!policeList) return;
+    if (!policeState.stats && !policeState.statsPromise) loadPoliceStats().catch(function () {});
+    var seq = ++policeState.forcesSeq;
+    policeSkeletonCards(policeList, 6, false);
+    policeCount.textContent = "Loading…";
+    policeMarkFilters();
+    var params = { limit: 200 };
+    if (policeSearchInput && policeSearchInput.value.trim()) params.q = policeSearchInput.value.trim();
+    if (policeCountry && policeCountry.value) params.country = policeCountry.value;
+    if (policeRegion && policeRegion.value) params.region = policeRegion.value;
+    var query = policeQs(params);
+    policeGet("/api/v1/forces" + (query ? "?" + query : ""))
+      .then(function (data) {
+        if (seq !== policeState.forcesSeq) return;
+        policeState.forces = data.items || [];
+        policeState.total = data.total || policeState.forces.length;
+        renderPoliceForces();
+        var stillThere = policeState.selectedId && policeState.forces.some(function (f) {
+          return f.id === policeState.selectedId;
+        });
+        if (!stillThere) {
+          policeState.selectedId = null;
+          policeProfile.classList.remove("open");
+          renderPoliceProfileEmpty();
+        }
+        if (!stillThere && policeState.forces.length && window.innerWidth > 960) {
+          selectPoliceForce(policeState.forces[0].id, false);
+        }
+      })
+      .catch(function (err) {
+        if (seq !== policeState.forcesSeq) return;
+        policeCount.textContent = "—";
+        policeEmptyState(
+          policeList,
+          "Could not load departments",
+          err.message || "The Police API did not respond.",
+          "Retry",
+          loadPoliceForces
+        );
+      });
+  }
+
+  function renderPoliceForces() {
+    if (!policeList) return;
+    policeList.innerHTML = "";
+    policeCount.textContent = policeFmtNumber(policeState.total) +
+      (policeState.total === 1 ? " department" : " departments");
+    if (!policeState.forces.length) {
+      policeEmptyState(
+        policeList,
+        "No departments match",
+        "Try a different search term, or clear the country and region filters.",
+        "Clear filters",
+        resetPoliceFilters
+      );
+      return;
+    }
+    policeState.forces.forEach(function (force, index) {
+      var card = document.createElement("button");
+      card.type = "button";
+      card.className = "police-card" + (force.id === policeState.selectedId ? " active" : "");
+      card.style.animationDelay = Math.min(index * 22, 300) + "ms";
+      card.setAttribute("data-force-id", String(force.id));
+      card.setAttribute("aria-label", "Open profile for " + force.name);
+
+      card.appendChild(policeEl("span", "police-mono", policeInitials(force.name)));
+
+      var body = policeEl("span", "police-card-body");
+      body.appendChild(policeEl("span", "police-card-name", force.name));
+      body.appendChild(policeEl(
+        "span",
+        "police-card-meta",
+        [force.country, force.region].filter(Boolean).join(" · ") || force.source
+      ));
+      var foot = policeEl("span", "police-card-foot");
+      foot.appendChild(policeEl("span", "police-card-period", force.latest_data_period || "—"));
+      var arrow = policeSvg('<path d="M5 12h14M12 5l7 7-7 7"/>');
+      arrow.setAttribute("class", "police-card-arrow");
+      foot.appendChild(arrow);
+      body.appendChild(foot);
+      card.appendChild(body);
+
+      card.addEventListener("click", function () { selectPoliceForce(force.id, true); });
+      policeList.appendChild(card);
+    });
+  }
+
+  function resetPoliceFilters() {
+    if (policeSearchInput) policeSearchInput.value = "";
+    if (policeCountry) policeCountry.value = "";
+    rebuildPoliceRegions();
+    loadPoliceForces();
+  }
+
+  function renderPoliceProfileEmpty() {
+    if (!policeProfileEmpty || !policeProfileBody) return;
+    policeProfileEmpty.hidden = false;
+    policeProfileBody.hidden = true;
+    policeProfileBody.innerHTML = "";
+  }
+
+  function showPoliceProfileLoading(name) {
+    if (!policeProfileEmpty || !policeProfileBody) return;
+    policeProfileEmpty.hidden = true;
+    policeProfileBody.hidden = false;
+    policeProfileBody.innerHTML = "";
+    var head = policeEl("div", "police-profile-head");
+    head.appendChild(policeEl("span", "police-mono", policeInitials(name)));
+    var body = policeEl("div", "", "");
+    body.appendChild(policeEl("div", "police-profile-name", name || "Loading…"));
+    body.appendChild(policeEl("div", "police-profile-meta", "Loading profile…"));
+    head.appendChild(body);
+    policeProfileBody.appendChild(head);
+    for (var i = 0; i < 4; i++) {
+      var line = policeEl("div", "police-skel line");
+      line.style.marginTop = "14px";
+      line.style.animationDelay = (i * 60) + "ms";
+      policeProfileBody.appendChild(line);
+    }
+    var tall = policeEl("div", "police-skel tall");
+    tall.style.marginTop = "18px";
+    policeProfileBody.appendChild(tall);
+  }
+
+  function policeContactRow(label, value, href, kind) {
+    if (!value) return null;
+    var row = policeEl("div", "police-contact-row");
+    row.appendChild(policeEl("span", "police-contact-label", label));
+    var cell = policeEl("span", "police-contact-value");
+    if (href) {
+      var a = document.createElement("a");
+      a.href = href;
+      a.textContent = value;
+      if (kind === "external") {
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+      }
+      cell.appendChild(a);
+    } else {
+      cell.textContent = value;
+    }
+    row.appendChild(cell);
+    return row;
+  }
+
+  function policeProfileStat(label, value) {
+    var stat = policeEl("div", "police-pstat");
+    stat.appendChild(policeEl("dt", "", label));
+    stat.appendChild(policeEl("dd", "", policeFmtNumber(value || 0)));
+    return stat;
+  }
+
+  function policeBlockHead(title, count, actionLabel, action) {
+    var head = policeEl("div", "police-block-head");
+    head.appendChild(policeEl("div", "police-block-title", title));
+    if (count !== undefined && count !== null) {
+      head.appendChild(policeEl("span", "police-block-count", count));
+    }
+    if (actionLabel && typeof action === "function") {
+      var btn = policeEl("button", "police-inline-btn", actionLabel);
+      btn.type = "button";
+      btn.addEventListener("click", action);
+      head.appendChild(btn);
+    }
+    return head;
+  }
+
+  function policeMiniTeam(department, forceName) {
+    var row = policeEl("div", "police-mini");
+    row.appendChild(policeEl("span", "police-mini-avatar", policeInitials(department.name)));
+    var body = policeEl("div", "police-mini-body");
+    body.appendChild(policeEl("div", "police-mini-name", department.name));
+    body.appendChild(policeEl(
+      "div",
+      "police-mini-meta",
+      [policeLabel(department.type), department.email || department.telephone]
+        .filter(Boolean).join(" · ") || forceName || ""
+    ));
+    row.appendChild(body);
+    if (department.source_url) {
+      var link = document.createElement("a");
+      link.className = "police-mini-link";
+      link.href = department.source_url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.title = "Open published source";
+      link.appendChild(policeSvg('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/>'));
+      row.appendChild(link);
+    }
+    return row;
+  }
+
+  function policeMiniOfficer(officer, forceName) {
+    var row = policeEl("div", "police-mini");
+    row.appendChild(policeEl("span", "police-mini-avatar", policeInitials(officer.name)));
+    var body = policeEl("div", "police-mini-body");
+    body.appendChild(policeEl("div", "police-mini-name", officer.name));
+    body.appendChild(policeEl(
+      "div",
+      "police-mini-meta",
+      [officer.rank, officer.role, forceName].filter(Boolean).join(" · ") || "Publicly named"
+    ));
+    row.appendChild(body);
+    var linkValue = officer.profile_url || officer.source_url;
+    if (linkValue) {
+      var link = document.createElement("a");
+      link.className = "police-mini-link";
+      link.href = linkValue;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.title = "Open published profile";
+      link.appendChild(policeSvg('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/>'));
+      row.appendChild(link);
+    }
+    return row;
+  }
+
+  function selectPoliceForce(id, userAction) {
+    if (!policeProfileBody) return;
+    var force = policeState.forces.filter(function (item) { return item.id === id; })[0];
+    policeState.selectedId = id;
+    Array.prototype.forEach.call(policeList ? policeList.children : [], function (card) {
+      card.classList.toggle("active", card.getAttribute("data-force-id") === String(id));
+    });
+    if (userAction && policeProfile && window.innerWidth <= 960) policeProfile.classList.add("open");
+    showPoliceProfileLoading(force ? force.name : "");
+    var seq = ++policeState.profileSeq;
+    Promise.all([
+      policeGet("/api/v1/forces/" + id),
+      policeGet("/api/v1/forces/" + id + "/departments?limit=8").catch(function () { return null; }),
+      policeGet("/api/v1/forces/" + id + "/officers?limit=8").catch(function () { return null; }),
+      policeGet("/api/v1/forces/" + id + "/datasets?limit=8").catch(function () { return null; })
+    ]).then(function (results) {
+      if (seq !== policeState.profileSeq) return;
+      renderPoliceProfile(results[0], results[1], results[2], results[3]);
+    }).catch(function (err) {
+      if (seq !== policeState.profileSeq) return;
+      policeProfileBody.hidden = false;
+      policeProfileEmpty.hidden = true;
+      policeProfileBody.innerHTML = "";
+      policeEmptyState(
+        policeProfileBody,
+        "Profile unavailable",
+        err.message || "The Police API did not respond for this force.",
+        "Retry",
+        function () { selectPoliceForce(id, false); }
+      );
+    });
+  }
+
+  function renderPoliceProfile(force, departments, officers, datasets) {
+    if (!policeProfileBody || !force) return;
+    policeProfileEmpty.hidden = true;
+    policeProfileBody.hidden = false;
+    policeProfileBody.innerHTML = "";
+    policeProfileBody.style.animation = "none";
+    void policeProfileBody.offsetWidth;
+    policeProfileBody.style.animation = "";
+
+    var counts = force.counts || {};
+    policeState.profileForce = force;
+
+    /* Head */
+    var head = policeEl("div", "police-profile-head");
+    head.appendChild(policeEl("span", "police-mono", policeInitials(force.name)));
+    var headBody = policeEl("div", "", "");
+    headBody.style.minWidth = "0";
+    headBody.style.flex = "1";
+    headBody.appendChild(policeEl("div", "police-profile-name", force.name));
+    headBody.appendChild(policeEl(
+      "div",
+      "police-profile-meta",
+      [force.country, force.region, force.jurisdiction].filter(Boolean).join(" · ") || policeLabel(force.source)
+    ));
+    head.appendChild(headBody);
+
+    var closeBtn = policeEl("button", "icon-btn police-profile-close");
+    closeBtn.type = "button";
+    closeBtn.setAttribute("aria-label", "Close profile");
+    closeBtn.appendChild(policeSvg('<path d="M6 6l12 12M18 6L6 18"/>'));
+    closeBtn.addEventListener("click", function () { policeProfile.classList.remove("open"); });
+    head.appendChild(closeBtn);
+    policeProfileBody.appendChild(head);
+
+    /* Links */
+    if (force.website_url || force.source_url) {
+      var links = policeEl("div", "police-links");
+      policeExternal(links, force.website_url, "Official website", '<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18z"/>');
+      policeExternal(links, force.source_url, "Published source", '<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>');
+      if (links.children.length) policeProfileBody.appendChild(links);
+    }
+
+    /* Contact */
+    var contact = policeEl("div", "police-contact");
+    [
+      policeContactRow("Telephone", force.telephone, force.telephone ? "tel:" + String(force.telephone).replace(/[^\d+]/g, "") : ""),
+      policeContactRow("Email", force.email, force.email ? "mailto:" + force.email : ""),
+      policeContactRow("Address", force.address),
+      policeContactRow("Postcode", force.postcode),
+      policeContactRow("Jurisdiction", force.jurisdiction),
+      policeContactRow("Data period", force.latest_data_period)
+    ].forEach(function (row) { if (row) contact.appendChild(row); });
+    if (contact.children.length) {
+      policeProfileBody.appendChild(contact);
+    } else {
+      var contactNote = policeEl("div", "police-mini-empty");
+      contactNote.style.marginTop = "14px";
+      contactNote.textContent = "No published contact details are stored for this force. Use the official website or published source link above.";
+      policeProfileBody.appendChild(contactNote);
+    }
+
+    /* Counts */
+    var stats = policeEl("div", "police-profile-stats");
+    stats.appendChild(policeProfileStat("Teams", counts.departments));
+    stats.appendChild(policeProfileStat("Officers", counts.officers));
+    stats.appendChild(policeProfileStat("Datasets", counts.datasets));
+    policeProfileBody.appendChild(stats);
+
+    /* Consent */
+    var participation = force.participation || {};
+    var consent = policeEl("div", "police-consent");
+    var consentHead = policeEl("div", "police-consent-head");
+    consentHead.appendChild(policeEl("span", "police-consent-title", "Participation register"));
+    consentHead.appendChild(policeStatusBadge(participation.status));
+    consent.appendChild(consentHead);
+    consent.appendChild(policeEl(
+      "p",
+      "",
+      participation.status === "consented"
+        ? "This force has recorded explicit consent for its public records to be indexed here."
+        : "No explicit consent is recorded. Public availability is not consent, so this profile presents published records without implying endorsement."
+    ));
+    var consentMeta = policeEl("div", "police-consent-meta");
+    consentMeta.appendChild(policeEl("span", "", "Consent date: " + (participation.consented_at ? policeFmtDate(participation.consented_at) : "not recorded")));
+    consentMeta.appendChild(policeEl("span", "", "Withdrawal: " + policeLabel(participation.withdrawal_status || "not_withdrawn")));
+    if (participation.representative_name) {
+      consentMeta.appendChild(policeEl("span", "", "Representative: " + participation.representative_name));
+    }
+    consent.appendChild(consentMeta);
+    policeProfileBody.appendChild(consent);
+
+    /* Teams */
+    var teamItems = (departments && departments.items) || [];
+    var teamTotal = departments ? departments.total : 0;
+    var teamBlock = policeEl("div", "police-block");
+    teamBlock.appendChild(policeBlockHead(
+      "Local teams",
+      policeFmtNumber(teamTotal) + " total",
+      teamTotal > teamItems.length ? "View all" : "",
+      teamTotal ? function () {
+        if (policeSearchInput) policeSearchInput.value = force.name;
+        setPoliceTab("departments");
+        if (policeCountry) policeCountry.value = force.country || "";
+        rebuildPoliceRegions();
+        loadPoliceForces();
+      } : null
+    ));
+    if (teamItems.length) {
+      var teamList = policeEl("div", "police-mini-list");
+      teamItems.forEach(function (department) {
+        teamList.appendChild(policeMiniTeam(department, force.name));
+      });
+      teamBlock.appendChild(teamList);
+    } else {
+      teamBlock.appendChild(policeEl("div", "police-mini-empty", "No local teams are stored for this force yet."));
+    }
+    policeProfileBody.appendChild(teamBlock);
+
+    /* Officers */
+    var officerItems = (officers && officers.items) || [];
+    var officerTotal = officers ? officers.total : 0;
+    var officerBlock = policeEl("div", "police-block");
+    officerBlock.appendChild(policeBlockHead(
+      "Publicly named officers",
+      policeFmtNumber(officerTotal) + " total",
+      officerTotal > officerItems.length ? "View all" : "",
+      officerTotal ? function () {
+        if (policeOfficerSearch) policeOfficerSearch.value = "";
+        setPoliceTab("officers");
+        loadPoliceOfficers(force.id);
+      } : null
+    ));
+    if (officerItems.length) {
+      var officerList = policeEl("div", "police-mini-list");
+      officerItems.forEach(function (officer) {
+        officerList.appendChild(policeMiniOfficer(officer, force.short_name || force.name));
+      });
+      officerBlock.appendChild(officerList);
+    } else {
+      officerBlock.appendChild(policeEl(
+        "div",
+        "police-mini-empty",
+        "No individual officers are published for this force. Most forces publish teams rather than named staff."
+      ));
+    }
+    policeProfileBody.appendChild(officerBlock);
+
+    /* Datasets */
+    var datasetItems = (datasets && datasets.items) || [];
+    var datasetTotal = datasets ? datasets.total : 0;
+    var datasetBlock = policeEl("div", "police-block");
+    datasetBlock.appendChild(policeBlockHead(
+      "Open datasets",
+      datasetTotal ? policeFmtNumber(datasetTotal) + " total" : "national collection",
+      datasetTotal ? "Browse" : "Browse national",
+      function () {
+        setPoliceTab("datasets");
+        if (policeDatasetSearch) policeDatasetSearch.value = "";
+        loadPoliceDatasets();
+      }
+    ));
+    if (datasetItems.length) {
+      var dsList = policeEl("div", "police-mini-list");
+      datasetItems.forEach(function (dataset) {
+        var row = policeEl("div", "police-mini");
+        var body = policeEl("div", "police-mini-body");
+        body.appendChild(policeEl("div", "police-mini-name", dataset.title || dataset.name || "Dataset"));
+        body.appendChild(policeEl(
+          "div",
+          "police-mini-meta",
+          [policeLabel(dataset.category || ""), dataset.period, policeFmtBytes(dataset.file_size)]
+            .filter(Boolean).join(" · ")
+        ));
+        row.appendChild(body);
+        if (dataset.source_url) {
+          var dsLink = document.createElement("a");
+          dsLink.className = "police-mini-link";
+          dsLink.href = dataset.source_url;
+          dsLink.target = "_blank";
+          dsLink.rel = "noopener noreferrer";
+          dsLink.title = "Open dataset";
+          dsLink.appendChild(policeSvg('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/>'));
+          row.appendChild(dsLink);
+        }
+        dsList.appendChild(row);
+      });
+      datasetBlock.appendChild(dsList);
+    } else {
+      datasetBlock.appendChild(policeEl(
+        "div",
+        "police-mini-empty",
+        "Datasets in this API are national publications rather than force-specific files. Open the Datasets tab to browse all " + policeFmtNumber((policeState.stats && policeState.stats.totals && policeState.stats.totals.datasets) || 0) + " records."
+      ));
+    }
+    policeProfileBody.appendChild(datasetBlock);
+
+    /* Provenance */
+    var prov = policeEl("div", "police-provenance");
+    prov.appendChild(document.createTextNode("Source: " + policeLabel(force.source || "unknown") + " · Licence: " + (force.licence || "not stated") + " · Retrieved " + policeFmtDate(force.fetched_at, false) + ". "));
+    var provLink = policeSafeUrl(force.source_url);
+    if (provLink) {
+      var a = document.createElement("a");
+      a.href = provLink;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = "Open source record";
+      prov.appendChild(a);
+    }
+    policeProfileBody.appendChild(prov);
+  }
+
+  /* ---- Officers tab ---- */
+  function setPoliceOfficerForce(id, name) {
+    policeState.officerForceId = id || null;
+    policeState.officerForceName = name || "";
+    if (policeOfficerForce) {
+      policeOfficerForce.hidden = !id;
+      policeOfficerForce.textContent = id ? (name || "Force") + " — clear" : "";
+    }
+  }
+
+  function policeOfficerCard(officer) {
+    var card = policeEl("div", "police-dataset");
+    card.appendChild(policeEl("div", "police-dataset-title", officer.name || "Unnamed officer"));
+    card.appendChild(policeEl(
+      "div",
+      "police-dataset-desc",
+      [officer.role, officer.rank, officer.bio].filter(Boolean).join(" · ") || "Publicly named on an official policing page."
+    ));
+    var chips = policeEl("div", "police-dataset-meta");
+    if (officer.rank) chips.appendChild(policeEl("span", "police-chip", officer.rank));
+    if (officer.force && officer.force.name) chips.appendChild(policeEl("span", "police-chip", officer.force.name));
+    if (officer.department && officer.department.name) chips.appendChild(policeEl("span", "police-chip", officer.department.name));
+    if (chips.children.length) card.appendChild(chips);
+    var foot = policeEl("div", "police-dataset-foot");
+    foot.appendChild(policeEl("span", "", policeLabel(officer.source || "")));
+    var links = policeEl("div", "police-dataset-links");
+    var href = policeSafeUrl(officer.source_url);
+    if (href) {
+      var a = document.createElement("a");
+      a.href = href;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = "Source";
+      links.appendChild(a);
+    }
+    if (links.children.length) foot.appendChild(links);
+    card.appendChild(foot);
+    return card;
+  }
+
+  function loadPoliceOfficers(forceId) {
+    if (!policeOfficerList) return;
+    if (forceId) {
+      var force = policeState.forces.filter(function (item) { return item.id === forceId; })[0];
+      setPoliceOfficerForce(forceId, force ? force.name : (policeState.profileForce && policeState.profileForce.id === forceId ? policeState.profileForce.name : ""));
+    }
+    var seq = ++policeState.officersSeq;
+    policeState.officersLoaded = true;
+    policeSkeletonCards(policeOfficerList, 6, false);
+    policeOfficerCount.textContent = "Loading…";
+    var params = { limit: 100 };
+    if (policeState.officerForceId) params.force_id = policeState.officerForceId;
+    if (policeOfficerSearch && policeOfficerSearch.value.trim()) params.q = policeOfficerSearch.value.trim();
+    if (policeOfficerCountry && policeOfficerCountry.value) params.country = policeOfficerCountry.value;
+    var query = policeQs(params);
+    policeGet("/api/v1/officers" + (query ? "?" + query : ""))
+      .then(function (data) {
+        if (seq !== policeState.officersSeq) return;
+        var items = data.items || [];
+        policeState.officerTotal = data.total || items.length;
+        policeOfficerList.innerHTML = "";
+        policeOfficerCount.textContent = policeFmtNumber(policeState.officerTotal) +
+          (policeState.officerTotal === 1 ? " officer" : " officers") +
+          (policeState.officerTotal > items.length ? " · showing " + items.length : "");
+        if (!items.length) {
+          policeEmptyState(
+            policeOfficerList,
+            policeState.officerForceId || policeOfficerSearch.value.trim() ? "No officers match" : "No named officers published",
+            policeState.officerForceId || policeOfficerSearch.value.trim()
+              ? "Try a different name, or clear the force filter."
+              : "Most forces publish teams rather than named individuals. Police Scotland community pages are the current source of named officers.",
+            policeState.officerForceId ? "Clear force filter" : "",
+            policeState.officerForceId ? function () { setPoliceOfficerForce(null, ""); loadPoliceOfficers(); } : null
+          );
+          return;
+        }
+        items.forEach(function (officer, index) {
+          var card = policeOfficerCard(officer);
+          card.style.animationDelay = Math.min(index * 22, 260) + "ms";
+          policeOfficerList.appendChild(card);
+        });
+      })
+      .catch(function (err) {
+        if (seq !== policeState.officersSeq) return;
+        policeOfficerCount.textContent = "—";
+        policeEmptyState(
+          policeOfficerList,
+          "Could not load officers",
+          err.message || "The Police API did not respond.",
+          "Retry",
+          function () { loadPoliceOfficers(); }
+        );
+      });
+  }
+
+  /* ---- Datasets tab ---- */
+  function policeDatasetCard(dataset) {
+    var card = policeEl("div", "police-dataset");
+    card.appendChild(policeEl("div", "police-dataset-title", dataset.title || dataset.external_id || "Dataset"));
+    if (dataset.description) {
+      card.appendChild(policeEl("div", "police-dataset-desc", dataset.description));
+    }
+    var chips = policeEl("div", "police-dataset-meta");
+    if (dataset.category) chips.appendChild(policeEl("span", "police-chip", policeLabel(dataset.category)));
+    if (dataset.format) chips.appendChild(policeEl("span", "police-chip", String(dataset.format).toUpperCase()));
+    if (dataset.frequency) chips.appendChild(policeEl("span", "police-chip", dataset.frequency));
+    var period = [dataset.period_start, dataset.period_end].filter(Boolean).join(" → ");
+    if (period) chips.appendChild(policeEl("span", "police-chip", period));
+    if (chips.children.length) card.appendChild(chips);
+    var foot = policeEl("div", "police-dataset-foot");
+    var size = policeFmtBytes(dataset.size_bytes);
+    foot.appendChild(policeEl("span", "", [dataset.publisher, size].filter(Boolean).join(" · ") || policeLabel(dataset.source || "")));
+    var links = policeEl("div", "police-dataset-links");
+    [
+      [dataset.download_url, "Download"],
+      [dataset.landing_page_url || dataset.source_url, "Landing page"]
+    ].forEach(function (pair) {
+      var href = policeSafeUrl(pair[0]);
+      if (!href) return;
+      var a = document.createElement("a");
+      a.href = href;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = pair[1];
+      links.appendChild(a);
+    });
+    if (links.children.length) foot.appendChild(links);
+    card.appendChild(foot);
+    return card;
+  }
+
+  function loadPoliceDatasets() {
+    if (!policeDatasetList) return;
+    var seq = ++policeState.datasetsSeq;
+    policeState.datasetsLoaded = true;
+    policeSkeletonCards(policeDatasetList, 6, false);
+    policeDatasetCount.textContent = "Loading…";
+    var params = { limit: 200 };
+    if (policeDatasetSearch && policeDatasetSearch.value.trim()) params.q = policeDatasetSearch.value.trim();
+    if (policeDatasetCategory && policeDatasetCategory.value) params.category = policeDatasetCategory.value;
+    var query = policeQs(params);
+    policeGet("/api/v1/datasets" + (query ? "?" + query : ""))
+      .then(function (data) {
+        if (seq !== policeState.datasetsSeq) return;
+        var items = data.items || [];
+        policeState.datasetTotal = data.total || items.length;
+        policeDatasetList.innerHTML = "";
+        policeDatasetCount.textContent = policeFmtNumber(policeState.datasetTotal) +
+          (policeState.datasetTotal === 1 ? " dataset" : " datasets") +
+          (policeState.datasetTotal > items.length ? " · showing " + items.length : "");
+        if (!items.length) {
+          policeEmptyState(
+            policeDatasetList,
+            "No datasets match",
+            "Try a different search term or category.",
+            "Clear filters",
+            function () {
+              if (policeDatasetSearch) policeDatasetSearch.value = "";
+              if (policeDatasetCategory) policeDatasetCategory.value = "";
+              loadPoliceDatasets();
+            }
+          );
+          return;
+        }
+        items.forEach(function (dataset, index) {
+          var card = policeDatasetCard(dataset);
+          card.style.animationDelay = Math.min(index * 22, 260) + "ms";
+          policeDatasetList.appendChild(card);
+        });
+      })
+      .catch(function (err) {
+        if (seq !== policeState.datasetsSeq) return;
+        policeDatasetCount.textContent = "—";
+        policeEmptyState(
+          policeDatasetList,
+          "Could not load datasets",
+          err.message || "The Police API did not respond.",
+          "Retry",
+          loadPoliceDatasets
+        );
+      });
+  }
+
+  /* ---- Coverage & consent tab ---- */
+  function policeSourceCard(entry, planned) {
+    var card = policeEl("div", "police-src-card");
+    var head = policeEl("div", "police-src-head");
+    var headBody = policeEl("div", "", "");
+    headBody.appendChild(policeEl("div", "police-src-name", entry.name || policeLabel(entry.source)));
+    headBody.appendChild(policeEl("div", "police-src-meta", (entry.countries || []).join(", ") || "—"));
+    head.appendChild(headBody);
+    var badge = policeStatusBadge(planned ? "pending" : (entry.status === "active" ? "consented" : entry.status));
+    if (planned) badge.classList.remove("pending");
+    badge.lastChild.textContent = planned ? "Planned" : policeLabel(entry.status || "active");
+    head.appendChild(badge);
+    card.appendChild(head);
+    if (entry.description) card.appendChild(policeEl("p", "police-src-desc", entry.description));
+    var counts = policeEl("div", "police-src-counts");
+    [
+      ["Forces", entry.forces],
+      ["Teams", entry.departments],
+      ["Officers", entry.officers],
+      ["Datasets", entry.datasets]
+    ].forEach(function (pair) {
+      var cell = policeEl("div", "police-src-count");
+      cell.appendChild(policeEl("dt", "", pair[0]));
+      cell.appendChild(policeEl("dd", "", policeFmtNumber(pair[1] || 0)));
+      counts.appendChild(cell);
+    });
+    card.appendChild(counts);
+    var foot = policeEl("div", "police-src-foot");
+    foot.appendChild(policeEl("span", "", "Licence: " + (entry.licence || "not stated")));
+    var links = policeEl("div", "police-src-links");
+    [
+      [entry.docs_url, "Docs"],
+      [entry.base_url, "API"]
+    ].forEach(function (pair) {
+      var href = policeSafeUrl(pair[0]);
+      if (!href) return;
+      var a = document.createElement("a");
+      a.href = href;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = pair[1];
+      links.appendChild(a);
+    });
+    if (links.children.length) foot.appendChild(links);
+    card.appendChild(foot);
+    if (planned && entry.notes) {
+      card.appendChild(policeEl("p", "police-src-desc", entry.notes));
+    }
+    return card;
+  }
+
+  function policeBarRow(label, value, max) {
+    var row = policeEl("div", "police-bar-row");
+    var top = policeEl("div", "police-bar-top");
+    top.appendChild(policeEl("span", "", label));
+    top.appendChild(policeEl("b", "", policeFmtNumber(value)));
+    row.appendChild(top);
+    var bar = policeEl("div", "police-bar");
+    var fill = policeEl("span", "");
+    fill.style.width = (max ? Math.max(2, Math.round((value / max) * 100)) : 0) + "%";
+    bar.appendChild(fill);
+    row.appendChild(bar);
+    return row;
+  }
+
+  function policeSummaryCard(title) {
+    var card = policeEl("div", "police-summary");
+    card.appendChild(policeEl("div", "police-summary-title", title));
+    return card;
+  }
+
+  function renderPoliceCoverage() {
+    if (!policeCoverageEl) return;
+    var stats = policeState.stats;
+    if (!stats) {
+      policeCoverageEl.innerHTML = "";
+      var left = policeEl("div", "police-side-stack");
+      for (var i = 0; i < 2; i++) {
+        var sk = policeEl("div", "police-skel tall");
+        sk.style.animationDelay = (i * 80) + "ms";
+        left.appendChild(sk);
+      }
+      policeCoverageEl.appendChild(left);
+      var right = policeEl("div", "police-side-stack");
+      right.appendChild(policeEl("div", "police-skel tall"));
+      policeCoverageEl.appendChild(right);
+      return;
+    }
+    policeCoverageEl.innerHTML = "";
+
+    var left = policeEl("div", "police-side-stack");
+    var implemented = (stats.coverage || []).filter(function (entry) { return entry && entry.implemented; });
+    implemented.forEach(function (entry) {
+      left.appendChild(policeSourceCard(entry, false));
+    });
+    var planned = (policeState.sources && policeState.sources.planned) || [];
+    planned.forEach(function (entry) {
+      left.appendChild(policeSourceCard(entry, true));
+    });
+    policeCoverageEl.appendChild(left);
+
+    var right = policeEl("div", "police-side-stack");
+
+    /* Participation summary */
+    var participation = stats.participation || {};
+    var partCard = policeSummaryCard("Participation & consent");
+    var big = policeEl("div", "police-big-stat");
+    big.appendChild(policeEl("strong", "", (participation.consent_percentage || 0) + "%"));
+    big.appendChild(policeEl("span", "", "of " + policeFmtNumber(participation.total_forces || 0) + " forces have recorded explicit consent"));
+    partCard.appendChild(big);
+    var bars = policeEl("div", "police-bar-list");
+    var statusCounts = participation.status_counts || {};
+    var maxStatus = Math.max.apply(null, [1].concat(Object.keys(statusCounts).map(function (key) { return statusCounts[key] || 0; })));
+    ["consented", "pending", "declined", "withdrawn", "not_recorded"].forEach(function (status) {
+      if (statusCounts[status] === undefined) return;
+      bars.appendChild(policeBarRow(policeLabel(status), statusCounts[status], maxStatus));
+    });
+    partCard.appendChild(bars);
+    partCard.appendChild(policeEl("p", "police-policy", participation.policy || "Explicit consent only. Public availability is not consent."));
+    right.appendChild(partCard);
+
+    /* Dataset categories */
+    var datasets = stats.datasets || {};
+    var dsCard = policeSummaryCard("Dataset collection");
+    var dsBig = policeEl("div", "police-big-stat");
+    dsBig.appendChild(policeEl("strong", "", policeFmtNumber(datasets.total || 0)));
+    dsBig.appendChild(policeEl("span", "", "public datasets · " + (datasets.earliest_period || "—") + " to " + (datasets.latest_period || "—")));
+    dsCard.appendChild(dsBig);
+    var dsBars = policeEl("div", "police-bar-list");
+    var byCategory = datasets.by_category || {};
+    var maxCat = Math.max.apply(null, [1].concat(Object.keys(byCategory).map(function (key) { return byCategory[key] || 0; })));
+    Object.keys(byCategory).sort(function (a, b) { return byCategory[b] - byCategory[a]; }).forEach(function (key) {
+      dsBars.appendChild(policeBarRow(policeLabel(key), byCategory[key], maxCat));
+    });
+    dsCard.appendChild(dsBars);
+    right.appendChild(dsCard);
+
+    /* Collection runs */
+    var collection = stats.collection || {};
+    var runCard = policeSummaryCard("Collection runs");
+    if ((collection.last_runs || []).length) {
+      var table = policeEl("table", "police-mini-table");
+      collection.last_runs.forEach(function (run) {
+        var tr = document.createElement("tr");
+        var td1 = policeEl("td", "", policeLabel(run.source) + "\n" + policeFmtDate(run.finished_at || run.started_at));
+        td1.style.whiteSpace = "pre-line";
+        var td2 = policeEl("td", "", policeFmtNumber(run.records_seen || 0) + " seen");
+        tr.appendChild(td1);
+        tr.appendChild(td2);
+        table.appendChild(tr);
+      });
+      runCard.appendChild(table);
+      var runFoot = policeEl("div", "police-bar-list");
+      var statusRow = policeEl("div", "police-run-status " + ((collection.last_runs[0].status || "").toLowerCase()));
+      statusRow.appendChild(policeEl("span", "dot"));
+      statusRow.appendChild(document.createTextNode(
+        "Last run " + policeLabel(collection.last_runs[0].status || "unknown") +
+        (collection.last_success_at ? " · " + policeFmtDate(collection.last_success_at, true) : "")
+      ));
+      runFoot.appendChild(statusRow);
+      runCard.appendChild(runFoot);
+    } else {
+      runCard.appendChild(policeEl("div", "police-mini-empty", "No collection runs recorded yet."));
+    }
+    right.appendChild(runCard);
+
+    policeCoverageEl.appendChild(right);
+  }
+
+  /* ---- Police events ---- */
+  function policeDebounce(fn, ms) {
+    var timer = null;
+    return function () {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(fn, ms);
+    };
+  }
+
+  (function initPoliceEvents() {
+    if (document.body.dataset.policeEventsBound) return;
+    document.body.dataset.policeEventsBound = "1";
+
+    var tabs = document.getElementById("policeTabs");
+    if (tabs) {
+      tabs.addEventListener("click", function (e) {
+        var btn = e.target.closest(".police-tab");
+        if (!btn) return;
+        setPoliceTab(btn.dataset.ptab);
+      });
+    }
+    if (policeSearchInput) {
+      policeSearchInput.addEventListener("input", policeDebounce(function () {
+        loadPoliceForces();
+      }, 260));
+      policeSearchInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); loadPoliceForces(); }
+      });
+    }
+    if (policeSearchClear) {
+      policeSearchClear.addEventListener("click", function () {
+        policeSearchInput.value = "";
+        policeSearchInput.focus();
+        loadPoliceForces();
+      });
+    }
+    if (policeCountry) {
+      policeCountry.addEventListener("change", function () {
+        rebuildPoliceRegions();
+        loadPoliceForces();
+      });
+    }
+    if (policeRegion) {
+      policeRegion.addEventListener("change", loadPoliceForces);
+    }
+    if (policeResetBtn) {
+      policeResetBtn.addEventListener("click", resetPoliceFilters);
+    }
+    if (policeRefreshBtn) {
+      policeRefreshBtn.addEventListener("click", function () {
+        policeState.stats = null;
+        policeState.statsPromise = null;
+        policeState.sources = null;
+        policeState.datasetsLoaded = false;
+        policeState.officersLoaded = false;
+        policeUpdated.textContent = "Refreshing…";
+        loadPoliceStats().catch(function () {});
+        loadPoliceForces();
+        if (policeState.tab === "datasets") loadPoliceDatasets();
+        if (policeState.tab === "officers") loadPoliceOfficers();
+        if (policeState.tab === "coverage") renderPoliceCoverage();
+      });
+    }
+    if (policeBackBtn) {
+      policeBackBtn.addEventListener("click", closePoliceView);
+    }
+    if (policeOfficerSearch) {
+      policeOfficerSearch.addEventListener("input", policeDebounce(function () {
+        loadPoliceOfficers();
+      }, 260));
+    }
+    if (policeOfficerCountry) {
+      policeOfficerCountry.addEventListener("change", function () { loadPoliceOfficers(); });
+    }
+    if (policeOfficerForce) {
+      policeOfficerForce.addEventListener("click", function () {
+        setPoliceOfficerForce(null, "");
+        loadPoliceOfficers();
+      });
+    }
+    if (policeDatasetSearch) {
+      policeDatasetSearch.addEventListener("input", policeDebounce(function () {
+        loadPoliceDatasets();
+      }, 260));
+    }
+    if (policeDatasetCategory) {
+      policeDatasetCategory.addEventListener("change", loadPoliceDatasets);
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      if (policeProfile && policeProfile.classList.contains("open")) {
+        policeProfile.classList.remove("open");
+        return;
+      }
+      if (policeView && !policeView.hidden) closePoliceView();
+    });
+  })();
 
   function detailText(data) {
     if (!data) return "";
@@ -2591,6 +4540,7 @@
   }
 
   function renderAll(report, target, type) {
+    hidePoliceView();
     currentReport = report;
     var summary = report.summary || {};
     var findings = report.findings || [];
@@ -2632,6 +4582,7 @@
      Scan flow
      ============================================================ */
   function showSkeleton() {
+    hidePoliceView();
     panelShell.hidden = false;
     resultStats.innerHTML = "";
     var stats = document.createElement("div");
@@ -2764,6 +4715,7 @@
   });
 
   document.getElementById("newInvestigationBtn").addEventListener("click", function () {
+    hidePoliceView();
     input.value = "";
     typeEl.value = "auto";
     currentScanId = null;
@@ -2925,10 +4877,12 @@
   refreshNotebookStatus();
   refreshSubApi("face");
   refreshSubApi("location");
+  refreshPoliceStatus();
   setInterval(refreshEngines, 120000);
   setInterval(function () {
     refreshSubApi("face");
     refreshSubApi("location");
+    refreshPoliceStatus();
   }, 120000);
 })();
 </script>
