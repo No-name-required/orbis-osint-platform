@@ -1,7 +1,17 @@
-.run/
-obsidian-osint-templates/
+# Secrets
+.env
 
-tools/
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Runtime and local tooling
+.run/
+.tavily/
+*.log
+obsidian-osint-templates/
+tools/
 .git-upstream/
