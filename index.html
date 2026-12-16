@@ -331,10 +331,6 @@
   .tool-group { margin: 2px 0 10px; padding: 8px 8px 6px; border: 1px solid var(--border-soft); border-radius: var(--r-sm); background: var(--panel); }
   .tool-group-label { padding: 2px 2px 8px; font-size: 11px; font-weight: 600; color: var(--text-dim); letter-spacing: 0.01em; }
   .tool-api-state { padding: 0 2px 8px; }
-  .api-base-row { padding: 0 2px 10px; }
-  .api-base-label { display: block; margin-bottom: 5px; font-size: 10px; color: var(--faint); letter-spacing: 0.04em; text-transform: uppercase; }
-  .api-base-input { width: 100%; min-width: 0; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text-dim); font-family: var(--font-mono); font-size: 10px; outline: none; transition: border-color var(--fast), color var(--fast); }
-  .api-base-input:focus { border-color: var(--border-strong); color: var(--text); }
   .tool-sublist { list-style: none; margin: 0; padding: 0; }
   .tool-group + .tool-group { margin-top: 8px; }
 
@@ -1548,6 +1544,441 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   }
+  /* ============================================================
+     Nmap network scanner
+     ============================================================ */
+  .nmap-view {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 26px 24px 72px;
+    animation: rise 380ms var(--ease) both;
+  }
+  .nmap-head-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .nmap-eyebrow { font-size: 10.5px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--faint); }
+  .nmap-engine-pill {
+    margin-left: auto;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 4px 10px;
+    border: 1px solid var(--border); border-radius: 99px;
+    background: var(--panel);
+    font-size: 10.5px; color: var(--muted);
+  }
+  .nmap-title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .nmap-title-row > div:first-child { flex: 1 1 320px; min-width: 0; }
+  .nmap-title { margin: 0; font-size: clamp(22px, 2.6vw, 30px); font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; }
+  .nmap-sub { margin: 8px 0 0; max-width: 780px; font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .nmap-head-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+  .nmap-updated { font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; }
+
+  .nmap-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+    margin-top: 22px;
+  }
+  .nmap-builder { display: grid; gap: 12px; position: sticky; top: 16px; }
+  .nmap-card { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--panel); padding: 16px; }
+  .nmap-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .nmap-card-title { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
+  .nmap-chip {
+    display: inline-flex; align-items: center;
+    padding: 2px 8px;
+    border: 1px solid var(--border); border-radius: 99px;
+    background: var(--panel-2);
+    font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+    white-space: nowrap;
+  }
+  .nmap-target-row { display: flex; gap: 8px; }
+  .nmap-input-wrap { position: relative; flex: 1; min-width: 0; }
+  .nmap-input-wrap > svg {
+    position: absolute; left: 12px; top: 50%;
+    width: 15px; height: 15px; transform: translateY(-50%);
+    stroke: var(--faint); fill: none; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .nmap-input {
+    width: 100%;
+    padding: 11px 12px 11px 36px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--panel-2);
+    font-family: var(--font-mono); font-size: 12.5px; color: var(--text);
+    outline: none;
+    transition: border-color var(--fast), box-shadow var(--fast);
+  }
+  .nmap-input::placeholder { color: var(--faint); font-family: var(--font-sans); }
+  .nmap-input:focus { border-color: var(--border-strong); box-shadow: 0 0 0 3px var(--ring); }
+  .nmap-primary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    min-height: 42px; padding: 0 16px;
+    border: 1px solid var(--inverse-bg); border-radius: 10px;
+    background: var(--inverse-bg); color: var(--inverse-fg);
+    font-size: 12.5px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+    transition: opacity var(--fast), transform var(--fast);
+  }
+  .nmap-primary:hover:not(:disabled) { opacity: 0.88; }
+  .nmap-primary:active:not(:disabled) { transform: scale(0.985); }
+  .nmap-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+  .nmap-primary svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .nmap-hint { margin: 10px 0 0; font-size: 11px; color: var(--faint); line-height: 1.5; }
+  .nmap-hint strong { color: var(--text-dim); font-weight: 500; }
+
+  .nmap-profiles { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .nmap-profile {
+    text-align: left;
+    padding: 10px 11px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--panel-2); color: var(--muted);
+    transition: border-color var(--fast), background var(--fast), color var(--fast);
+  }
+  .nmap-profile:hover { border-color: var(--border-strong); color: var(--text-dim); }
+  .nmap-profile.active { border-color: var(--border-strong); background: var(--elevated); color: var(--text); }
+  .nmap-profile-name { display: block; font-size: 12px; font-weight: 600; }
+  .nmap-profile-desc { display: block; margin-top: 3px; font-size: 10px; line-height: 1.4; color: var(--faint); }
+  .nmap-profile.active .nmap-profile-desc { color: var(--muted); }
+
+  .nmap-advanced { margin-top: 12px; border-top: 1px solid var(--border-soft); padding-top: 12px; }
+  .nmap-advanced summary {
+    cursor: pointer; list-style: none;
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--muted);
+  }
+  .nmap-advanced summary::-webkit-details-marker { display: none; }
+  .nmap-advanced summary::before { content: "+"; font-family: var(--font-mono); color: var(--faint); }
+  .nmap-advanced[open] summary::before { content: "−"; }
+  .nmap-options { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 11px; }
+  .nmap-option {
+    display: flex; align-items: center; gap: 7px;
+    padding: 7px 8px;
+    border: 1px solid var(--border-soft); border-radius: 8px;
+    background: var(--panel-2);
+    font-size: 11px; color: var(--text-dim); cursor: pointer;
+  }
+  .nmap-option input { accent-color: var(--text); }
+  .nmap-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .nmap-field { display: flex; flex-direction: column; gap: 5px; }
+  .nmap-field label { font-size: 9.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); }
+  .nmap-field input, .nmap-field select {
+    padding: 8px 9px;
+    border: 1px solid var(--border); border-radius: 8px;
+    background: var(--panel-2); color: var(--text);
+    font-family: var(--font-mono); font-size: 11.5px;
+    outline: none;
+  }
+  .nmap-field input:focus, .nmap-field select:focus { border-color: var(--border-strong); box-shadow: 0 0 0 2px var(--ring); }
+
+  .nmap-command {
+    margin: 0; padding: 12px;
+    border: 1px solid var(--border-soft); border-radius: 9px;
+    background: var(--bg-soft); color: var(--text-dim);
+    font-family: var(--font-mono); font-size: 11.5px; line-height: 1.6;
+    white-space: pre-wrap; word-break: break-word;
+    max-height: 110px; overflow: auto;
+  }
+  .nmap-copy { padding: 5px 9px; font-size: 10.5px; }
+
+  .nmap-results { min-width: 0; min-height: 420px; }
+  .nmap-empty {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; gap: 12px;
+    padding: 56px 28px;
+    border: 1px dashed var(--border); border-radius: var(--r-lg);
+    background: var(--panel);
+    min-height: 420px;
+  }
+  .nmap-empty svg { width: 44px; height: 44px; stroke: var(--faint); fill: none; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+  .nmap-empty h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .nmap-empty p { margin: 0; max-width: 430px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .nmap-empty-tips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 4px; }
+  .nmap-tip { padding: 5px 9px; border: 1px solid var(--border); border-radius: 99px; background: var(--panel-2); font-family: var(--font-mono); font-size: 10.5px; color: var(--faint); }
+
+  .nmap-scanning {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px;
+    padding: 56px 28px;
+    border: 1px solid var(--border); border-radius: var(--r-lg);
+    background: var(--panel);
+    min-height: 420px;
+  }
+  .nmap-radar {
+    position: relative;
+    width: 112px; height: 112px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: radial-gradient(circle, var(--panel-2) 0%, var(--panel) 70%);
+    overflow: hidden;
+  }
+  .nmap-radar::before, .nmap-radar::after { content: ""; position: absolute; border-radius: 50%; border: 1px solid var(--border-soft); }
+  .nmap-radar::before { inset: 24px; }
+  .nmap-radar::after { inset: 48px; }
+  .nmap-sweep {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0deg, transparent 300deg, rgba(34,197,94,0.28) 350deg, rgba(34,197,94,0.6) 360deg);
+    animation: nmap-spin 1.4s linear infinite;
+  }
+  .nmap-blip {
+    position: absolute; width: 5px; height: 5px; border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.18);
+    animation: nmap-blip 2.2s ease-in-out infinite;
+  }
+  @keyframes nmap-spin { to { transform: rotate(360deg); } }
+  @keyframes nmap-blip { 0%, 100% { opacity: 0.2; } 45% { opacity: 1; } }
+  .nmap-scanning h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .nmap-scanning p { margin: 0; font-size: 12px; color: var(--muted); }
+  .nmap-scanning strong { color: var(--text-dim); font-weight: 500; font-family: var(--font-mono); }
+  .nmap-scan-meta { display: flex; align-items: center; gap: 14px; font-size: 11.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .nmap-cancel { padding: 6px 12px; font-size: 11px; }
+
+  .nmap-error { border: 1px solid var(--border-strong); border-radius: var(--r-lg); background: var(--panel); padding: 22px; animation: fade 220ms var(--ease) both; }
+  .nmap-error h3 { margin: 0 0 6px; font-size: 14px; }
+  .nmap-error p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.55; white-space: pre-wrap; }
+  .nmap-error code { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
+
+  .nmap-kpis {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px; margin-bottom: 12px;
+    background: var(--border); border: 1px solid var(--border);
+    border-radius: var(--r-lg); overflow: hidden;
+    animation: rise 380ms var(--ease) both;
+  }
+  .nmap-kpi { background: var(--panel); padding: 13px 15px; }
+  .nmap-kpi dt { margin-bottom: 5px; font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+  .nmap-kpi dd { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .nmap-kpi dd small { margin-left: 4px; font-size: 10.5px; font-weight: 400; color: var(--faint); }
+
+  .nmap-notice {
+    display: flex; gap: 9px; align-items: flex-start;
+    padding: 11px 13px; margin-bottom: 12px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--panel-2);
+    font-size: 11.5px; color: var(--muted); line-height: 1.5;
+  }
+  .nmap-notice svg { width: 15px; height: 15px; flex: none; margin-top: 1px; stroke: var(--faint); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  .nmap-hosts { display: grid; gap: 10px; }
+  .nmap-host { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--panel); overflow: hidden; animation: rise 300ms var(--ease) both; }
+  .nmap-host-head { display: flex; align-items: center; gap: 11px; padding: 13px 15px; border-bottom: 1px solid var(--border-soft); background: var(--panel-2); flex-wrap: wrap; }
+  .nmap-host-icon { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 9px; background: var(--panel); }
+  .nmap-host-icon svg { width: 17px; height: 17px; stroke: var(--text-dim); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .nmap-host-id { min-width: 0; flex: 1; }
+  .nmap-host-addr { font-family: var(--font-mono); font-size: 13px; font-weight: 500; }
+  .nmap-host-name { margin-top: 2px; font-size: 10.5px; color: var(--faint); }
+  .nmap-host-detail { margin-top: 3px; font-family: var(--font-mono); font-size: 10px; color: var(--faint); }
+  .nmap-host-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .nmap-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 8px;
+    border: 1px solid var(--border); border-radius: 99px;
+    background: var(--panel);
+    font-size: 9.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted);
+    white-space: nowrap;
+  }
+  .nmap-badge .dot { width: 5px; height: 5px; border-radius: 99px; background: currentColor; }
+  .nmap-badge.up { color: #22c55e; border-color: rgba(34,197,94,0.3); }
+  .nmap-badge.filtered { color: #d97706; border-color: rgba(217,119,6,0.3); }
+  .nmap-badge.down { color: var(--faint); }
+
+  .nmap-port-wrap { overflow-x: auto; }
+  .nmap-ports { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .nmap-ports th {
+    text-align: left; padding: 8px 15px;
+    font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); font-weight: 600;
+    border-bottom: 1px solid var(--border-soft); white-space: nowrap;
+  }
+  .nmap-ports td { padding: 9px 15px; border-bottom: 1px solid var(--border-soft); color: var(--text-dim); vertical-align: top; }
+  .nmap-ports tr:last-child td { border-bottom: 0; }
+  .nmap-ports tr:hover td { background: var(--panel-2); }
+  .nmap-port { font-family: var(--font-mono); color: var(--text); font-weight: 500; }
+  .nmap-service { color: var(--text-dim); }
+  .nmap-service-label { display: block; color: var(--text-dim); font-size: 11.5px; line-height: 1.4; }
+  .nmap-service-tech { display: block; margin-top: 2px; font-family: var(--font-mono); font-size: 10px; color: var(--faint); }
+  .nmap-version { color: var(--muted); font-family: var(--font-mono); font-size: 10.5px; }
+  .nmap-state { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .nmap-state::before { content: ""; width: 6px; height: 6px; border-radius: 99px; background: currentColor; }
+  .nmap-state.open { color: #22c55e; }
+  .nmap-state.closed { color: var(--faint); }
+  .nmap-state.filtered { color: #d97706; }
+  .nmap-state.error { color: #ef4444; }
+  .nmap-host-empty { padding: 14px 15px; font-size: 11.5px; color: var(--faint); }
+
+  .nmap-result-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+  .nmap-result-meta { margin-top: 10px; font-size: 10.5px; color: var(--faint); font-family: var(--font-mono); word-break: break-all; }
+
+  @media (max-width: 1100px) {
+    .nmap-layout { grid-template-columns: 1fr; }
+    .nmap-builder { position: static; }
+  }
+  @media (max-width: 640px) {
+    .nmap-view { padding: 18px 14px 56px; }
+    .nmap-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nmap-engine-pill { margin-left: 0; }
+    .nmap-head-actions { width: 100%; justify-content: space-between; }
+  }
+  @media (max-width: 380px) {
+    .nmap-view { padding: 14px 12px 44px; }
+    .nmap-options, .nmap-field-row { grid-template-columns: 1fr; }
+    .nmap-kpi dd { font-size: 19px; }
+  }
+
+  /* ---------------- License Plate ---------------- */
+  .plate-view {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 26px 24px 72px;
+    animation: rise 380ms var(--ease) both;
+  }
+  .plate-head-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .plate-eyebrow { font-size: 10.5px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--faint); }
+  .plate-engine-pill {
+    margin-left: auto;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 4px 10px;
+    border: 1px solid var(--border); border-radius: 99px;
+    background: var(--panel);
+    font-size: 10.5px; color: var(--muted);
+  }
+  .plate-title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .plate-title-row > div:first-child { flex: 1 1 320px; min-width: 0; }
+  .plate-title { margin: 0; font-size: clamp(22px, 2.6vw, 30px); font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; }
+  .plate-sub { margin: 8px 0 0; max-width: 800px; font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .plate-head-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+  .plate-updated { font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; }
+
+  .plate-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+    gap: 18px; align-items: start; margin-top: 22px;
+  }
+  .plate-builder { display: grid; gap: 12px; position: sticky; top: 16px; }
+  .plate-card { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--panel); padding: 16px; }
+  .plate-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .plate-card-title { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
+  .plate-chip {
+    display: inline-flex; align-items: center;
+    padding: 2px 8px; border: 1px solid var(--border); border-radius: 99px;
+    background: var(--panel-2);
+    font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+    max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .plate-drop {
+    width: 100%; min-height: 150px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    padding: 18px;
+    border: 1px dashed var(--border-strong); border-radius: 12px;
+    background: var(--panel-2); color: var(--muted);
+    cursor: pointer; text-align: center;
+    transition: border-color var(--fast), background var(--fast);
+  }
+  .plate-drop:hover, .plate-drop.drag { border-color: var(--text-dim); background: var(--elevated); }
+  .plate-drop svg { width: 30px; height: 30px; stroke: var(--faint); fill: none; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+  .plate-drop strong { font-size: 12px; font-weight: 600; color: var(--text-dim); }
+  .plate-drop span { font-size: 10.5px; color: var(--faint); }
+  .plate-preview { margin-top: 10px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--panel-2); }
+  .plate-preview img { display: block; width: 100%; max-height: 190px; object-fit: contain; }
+  .plate-sample-row { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-soft); }
+  .plate-sample-label { display: block; margin-bottom: 8px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+  .plate-samples { display: flex; flex-wrap: wrap; gap: 6px; }
+  .plate-sample {
+    padding: 5px 9px; border: 1px solid var(--border); border-radius: 99px;
+    background: var(--panel-2); color: var(--muted);
+    font-size: 10.5px; cursor: pointer;
+    transition: border-color var(--fast), color var(--fast);
+  }
+  .plate-sample:hover { border-color: var(--border-strong); color: var(--text); }
+  .plate-field { margin-bottom: 14px; }
+  .plate-field label { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 7px; font-size: 11px; color: var(--muted); }
+  .plate-field label span { font-family: var(--font-mono); color: var(--text-dim); }
+  .plate-field input[type="range"] { width: 100%; accent-color: var(--text-dim); }
+  .plate-run { width: 100%; }
+  .plate-hint { margin: 10px 0 0; font-size: 10.5px; color: var(--faint); line-height: 1.5; }
+  .plate-hint strong { color: var(--text-dim); font-weight: 500; }
+
+  .plate-results { min-width: 0; min-height: 420px; }
+  .plate-empty, .plate-working {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    min-height: 420px; padding: 46px 28px;
+    border: 1px dashed var(--border); border-radius: var(--r-lg);
+    background: var(--panel); text-align: center;
+  }
+  .plate-empty svg, .plate-working svg { width: 42px; height: 42px; stroke: var(--faint); fill: none; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+  .plate-empty h3, .plate-working h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .plate-empty p, .plate-working p { margin: 0; max-width: 470px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .plate-working svg { animation: nmap-spin 1.6s linear infinite; }
+  .plate-error { border: 1px solid var(--border-strong); border-radius: var(--r-lg); background: var(--panel); padding: 22px; animation: fade 220ms var(--ease) both; }
+  .plate-error h3 { margin: 0 0 6px; font-size: 14px; }
+  .plate-error p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.55; white-space: pre-wrap; }
+
+  .plate-kpis {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
+    margin-bottom: 12px; background: var(--border); border: 1px solid var(--border);
+    border-radius: var(--r-lg); overflow: hidden;
+    animation: rise 380ms var(--ease) both;
+  }
+  .plate-kpi { background: var(--panel); padding: 13px 15px; }
+  .plate-kpi dt { margin-bottom: 5px; font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+  .plate-kpi dd { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .plate-kpi dd small { margin-left: 4px; font-size: 10.5px; font-weight: 400; color: var(--faint); }
+  .plate-notice {
+    display: flex; gap: 9px; align-items: flex-start;
+    padding: 11px 13px; margin-bottom: 12px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--panel-2);
+    font-size: 11.5px; color: var(--muted); line-height: 1.55;
+  }
+  .plate-notice svg { width: 15px; height: 15px; flex: none; margin-top: 1px; stroke: var(--faint); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .plate-notice strong { color: var(--text-dim); font-weight: 600; }
+
+  .plate-plates { display: grid; gap: 10px; }
+  .plate-plate { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--panel); overflow: hidden; animation: rise 300ms var(--ease) both; }
+  .plate-plate-head { display: flex; align-items: center; gap: 11px; padding: 13px 15px; border-bottom: 1px solid var(--border-soft); background: var(--panel-2); flex-wrap: wrap; }
+  .plate-plate-icon { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 9px; background: var(--panel); }
+  .plate-plate-icon svg { width: 17px; height: 17px; stroke: var(--text-dim); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .plate-plate-id { min-width: 0; flex: 1; }
+  .plate-plate-value { font-family: var(--font-mono); font-size: 15px; font-weight: 600; letter-spacing: 0.05em; word-break: break-all; }
+  .plate-plate-sub { margin-top: 3px; font-size: 10.5px; color: var(--faint); }
+  .plate-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .plate-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 8px; border: 1px solid var(--border); border-radius: 99px;
+    background: var(--panel);
+    font-size: 9.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted);
+    white-space: nowrap;
+  }
+  .plate-badge .dot { width: 5px; height: 5px; border-radius: 99px; background: currentColor; }
+  .plate-badge.confirmed { color: #22c55e; border-color: rgba(34,197,94,0.3); }
+  .plate-badge.unverified { color: #d97706; border-color: rgba(217,119,6,0.3); }
+  .plate-readings { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border-soft); }
+  .plate-reading { background: var(--panel); padding: 12px 15px; min-width: 0; }
+  .plate-reading-name { font-size: 9px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--faint); margin-bottom: 5px; }
+  .plate-reading-text { font-family: var(--font-mono); font-size: 13px; font-weight: 500; word-break: break-all; }
+  .plate-reading-text.none { color: var(--faint); font-weight: 400; }
+  .plate-reading-conf { margin-top: 5px; font-size: 10.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .plate-bar { height: 3px; margin-top: 7px; border-radius: 99px; background: var(--border-soft); overflow: hidden; }
+  .plate-bar span { display: block; height: 100%; background: var(--text-dim); }
+  .plate-plate-foot { padding: 10px 15px; border-top: 1px solid var(--border-soft); font-size: 10.5px; color: var(--faint); line-height: 1.55; }
+  .plate-plate-foot code { font-family: var(--font-mono); color: var(--text-dim); }
+  .plate-plate-foot .plate-reasons { display: block; margin-top: 4px; }
+  .plate-result-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+  .plate-result-meta { margin-top: 10px; font-size: 10.5px; color: var(--faint); font-family: var(--font-mono); word-break: break-all; }
+
+  @media (max-width: 1100px) {
+    .plate-layout { grid-template-columns: 1fr; }
+    .plate-builder { position: static; }
+  }
+  @media (max-width: 640px) {
+    .plate-view { padding: 18px 14px 56px; }
+    .plate-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .plate-engine-pill { margin-left: 0; }
+    .plate-head-actions { width: 100%; justify-content: space-between; }
+    .plate-readings { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 380px) {
+    .plate-view { padding: 14px 12px 44px; }
+    .plate-kpi dd { font-size: 19px; }
+  }
 </style>
 </head>
 <body>
@@ -1620,7 +2051,7 @@
       <section class="side-section">
         <div class="side-label">
           <span>Tools</span>
-          <span class="side-count" id="toolCount">3</span>
+          <span class="side-count" id="toolCount">6</span>
         </div>
 
         <div class="tool-group">
@@ -1628,10 +2059,6 @@
           <div class="api-state tool-api-state">
             <span class="state-dot" id="apiDot"></span>
             <span id="apiStateText">Checking API…</span>
-          </div>
-          <div class="api-base-row">
-            <label class="api-base-label" for="apiBase">API endpoint</label>
-            <input id="apiBase" class="api-base-input" type="text" value="http://127.0.0.1:8001" spellcheck="false" aria-label="API base URL">
           </div>
           <ul id="lookupToolList" class="tool-sublist"></ul>
         </div>
@@ -1642,10 +2069,6 @@
             <span class="state-dot" id="faceDot"></span>
             <span id="faceStateText">Checking API…</span>
           </div>
-          <div class="api-base-row">
-            <label class="api-base-label" for="faceApiBase">API endpoint</label>
-            <input id="faceApiBase" class="api-base-input" type="text" value="http://127.0.0.1:8002" spellcheck="false" aria-label="Face API base URL">
-          </div>
           <ul id="faceToolList" class="tool-sublist"></ul>
         </div>
 
@@ -1654,10 +2077,6 @@
           <div class="api-state tool-api-state">
             <span class="state-dot" id="locationDot"></span>
             <span id="locationStateText">Checking API…</span>
-          </div>
-          <div class="api-base-row">
-            <label class="api-base-label" for="locationApiBase">API endpoint</label>
-            <input id="locationApiBase" class="api-base-input" type="text" value="http://127.0.0.1:8000" spellcheck="false" aria-label="Location API base URL">
           </div>
           <ul id="locationToolList" class="tool-sublist"></ul>
         </div>
@@ -1668,11 +2087,25 @@
             <span class="state-dot" id="policeDot"></span>
             <span id="policeStateText">Checking API…</span>
           </div>
-          <div class="api-base-row">
-            <label class="api-base-label" for="policeApiBase">API endpoint</label>
-            <input id="policeApiBase" class="api-base-input" type="text" value="http://127.0.0.1:8003" spellcheck="false" aria-label="Police API base URL">
-          </div>
           <ul id="policeToolList" class="tool-sublist"></ul>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-group-label">Nmap</div>
+          <div class="api-state tool-api-state">
+            <span class="state-dot" id="nmapDot"></span>
+            <span id="nmapStateText">Checking API…</span>
+          </div>
+          <ul id="nmapToolList" class="tool-sublist"></ul>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-group-label">License Plate</div>
+          <div class="api-state tool-api-state">
+            <span class="state-dot" id="plateDot"></span>
+            <span id="plateStateText">Checking API…</span>
+          </div>
+          <ul id="plateToolList" class="tool-sublist"></ul>
         </div>
 
         <input id="faceFileInput" type="file" accept="image/*" hidden>
@@ -1901,6 +2334,278 @@
           <div class="police-coverage" id="policeCoverage"></div>
         </div>
       </section>
+
+      <!-- ============================ NMAP ============================ -->
+      <section class="nmap-view" id="nmapView" hidden aria-label="Nmap network scanner">
+        <div class="nmap-head">
+          <div class="nmap-head-top">
+            <button class="icon-btn" id="nmapBackBtn" aria-label="Back to investigation" title="Back to investigation">
+              <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            </button>
+            <span class="nmap-eyebrow">Network reconnaissance · Nmap</span>
+            <span class="nmap-engine-pill"><span class="state-dot" id="nmapEngineDot"></span><span id="nmapEngineText">Checking engine…</span></span>
+          </div>
+          <div class="nmap-title-row">
+            <div>
+              <h2 class="nmap-title">Nmap network scanner</h2>
+              <p class="nmap-sub">Discover live hosts, open ports and running services. Run a profile below or build a custom scan. Scan only systems you own or have written permission to test.</p>
+            </div>
+            <div class="nmap-head-actions">
+              <span class="nmap-updated" id="nmapUpdated">—</span>
+              <button class="ghost-btn" id="nmapRefreshBtn" title="Refresh Nmap API status">
+                <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
+                <span>Refresh</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="nmap-layout">
+          <div class="nmap-builder">
+            <div class="nmap-card">
+              <div class="nmap-card-head">
+                <div class="nmap-card-title">Target</div>
+                <span class="nmap-chip" id="nmapTargetKind">auto</span>
+              </div>
+              <div class="nmap-target-row">
+                <div class="nmap-input-wrap">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>
+                  <input class="nmap-input" id="nmapTarget" type="text" placeholder="scanme.nmap.org, 192.168.1.10 or 10.0.0.0/24" spellcheck="false" autocomplete="off" aria-label="Nmap target">
+                </div>
+                <button class="nmap-primary" id="nmapRunBtn" type="button">
+                  <svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+                  <span>Scan</span>
+                </button>
+              </div>
+              <p class="nmap-hint"><strong>Authorised targets only.</strong> The built-in scanner is used when Nmap is not installed.</p>
+            </div>
+
+            <div class="nmap-card">
+              <div class="nmap-card-head">
+                <div class="nmap-card-title">Scan profile</div>
+                <span class="nmap-chip" id="nmapProfileChip">Quick</span>
+              </div>
+              <div class="nmap-profiles" id="nmapProfiles">
+                <button class="nmap-profile active" type="button" data-profile="quick">
+                  <span class="nmap-profile-name">Quick</span>
+                  <span class="nmap-profile-desc">Top 100 ports</span>
+                </button>
+                <button class="nmap-profile" type="button" data-profile="service">
+                  <span class="nmap-profile-name">Service</span>
+                  <span class="nmap-profile-desc">Versions on top 200</span>
+                </button>
+                <button class="nmap-profile" type="button" data-profile="intense">
+                  <span class="nmap-profile-name">Intense</span>
+                  <span class="nmap-profile-desc">OS, scripts, versions</span>
+                </button>
+                <button class="nmap-profile" type="button" data-profile="ping">
+                  <span class="nmap-profile-name">Ping sweep</span>
+                  <span class="nmap-profile-desc">Host discovery only</span>
+                </button>
+                <button class="nmap-profile" type="button" data-profile="full">
+                  <span class="nmap-profile-name">Full TCP</span>
+                  <span class="nmap-profile-desc">All 65,535 ports</span>
+                </button>
+                <button class="nmap-profile" type="button" data-profile="custom">
+                  <span class="nmap-profile-name">Custom</span>
+                  <span class="nmap-profile-desc">Use advanced options</span>
+                </button>
+              </div>
+
+              <details class="nmap-advanced" id="nmapAdvanced">
+                <summary>Advanced options</summary>
+                <div class="nmap-options">
+                  <label class="nmap-option"><input type="checkbox" id="nmapOptVersion" checked> Version detection</label>
+                  <label class="nmap-option"><input type="checkbox" id="nmapOptOs"> OS detection</label>
+                  <label class="nmap-option"><input type="checkbox" id="nmapOptScripts"> Default scripts</label>
+                  <label class="nmap-option"><input type="checkbox" id="nmapOptNoPing"> Skip ping (-Pn)</label>
+                  <label class="nmap-option"><input type="checkbox" id="nmapOptOpenOnly" checked> Open ports only</label>
+                  <label class="nmap-option"><input type="checkbox" id="nmapOptTraceroute"> Traceroute</label>
+                  <label class="nmap-option"><input type="checkbox" id="nmapOptUdp"> UDP scan</label>
+                  <label class="nmap-option"><input type="checkbox" id="nmapOptIpv6"> IPv6</label>
+                </div>
+                <div class="nmap-field-row">
+                  <div class="nmap-field">
+                    <label for="nmapPorts">Ports</label>
+                    <input id="nmapPorts" type="text" placeholder="22,80,443 or 1-1024" spellcheck="false">
+                  </div>
+                  <div class="nmap-field">
+                    <label for="nmapTopPorts">Top ports</label>
+                    <input id="nmapTopPorts" type="number" min="1" max="65535" placeholder="100">
+                  </div>
+                  <div class="nmap-field">
+                    <label for="nmapTiming">Timing</label>
+                    <select id="nmapTiming">
+                      <option value="2">T2 · polite</option>
+                      <option value="3">T3 · normal</option>
+                      <option value="4" selected>T4 · aggressive</option>
+                      <option value="5">T5 · insane</option>
+                    </select>
+                  </div>
+                  <div class="nmap-field">
+                    <label for="nmapTimeout">Timeout (seconds)</label>
+                    <input id="nmapTimeout" type="number" min="5" max="600" value="120">
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <div class="nmap-card">
+              <div class="nmap-card-head">
+                <div class="nmap-card-title">Command preview</div>
+                <button class="ghost-btn nmap-copy" id="nmapCopyCmd" type="button">Copy</button>
+              </div>
+              <pre class="nmap-command" id="nmapCommand">nmap -T4 -F &lt;target&gt;</pre>
+            </div>
+          </div>
+
+          <div class="nmap-results" id="nmapResults">
+            <div class="nmap-empty" id="nmapEmpty">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+              <h3>Ready to scan</h3>
+              <p>Enter a hostname, IP address or CIDR range, then choose a profile. Results show live hosts, open ports and detected services.</p>
+              <div class="nmap-empty-tips">
+                <span class="nmap-tip">127.0.0.1</span>
+                <span class="nmap-tip">192.168.1.0/24</span>
+                <span class="nmap-tip">scanme.nmap.org</span>
+              </div>
+            </div>
+
+            <div class="nmap-scanning" id="nmapScanning" hidden>
+              <div class="nmap-radar" aria-hidden="true">
+                <div class="nmap-sweep"></div>
+                <span class="nmap-blip" style="left:62%;top:28%"></span>
+                <span class="nmap-blip" style="left:35%;top:64%;animation-delay:.7s"></span>
+                <span class="nmap-blip" style="left:72%;top:70%;animation-delay:1.3s"></span>
+              </div>
+              <h3>Scanning <strong id="nmapScanTarget">target</strong></h3>
+              <p id="nmapScanProfile">Quick scan</p>
+              <div class="nmap-scan-meta">
+                <span id="nmapElapsed">0.0s</span>
+                <button class="ghost-btn nmap-cancel" id="nmapCancelBtn" type="button">Cancel</button>
+              </div>
+            </div>
+
+            <div class="nmap-error" id="nmapError" hidden>
+              <h3>Scan could not run</h3>
+              <p id="nmapErrorText"></p>
+            </div>
+
+            <div id="nmapResultBody" hidden>
+              <div class="nmap-kpis" id="nmapKpis"></div>
+              <div class="nmap-notice" id="nmapNotice" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                <div id="nmapNoticeText"></div>
+              </div>
+              <div class="nmap-hosts" id="nmapHosts"></div>
+              <div class="nmap-result-actions">
+                <button class="ghost-btn" id="nmapNewBtn" type="button">New scan</button>
+                <button class="ghost-btn" id="nmapCopyJsonBtn" type="button">Copy JSON</button>
+                <button class="ghost-btn" id="nmapExportBtn" type="button">Export JSON</button>
+              </div>
+              <div class="nmap-result-meta" id="nmapResultMeta"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="plate-view" id="plateView" hidden aria-label="License plate recognition">
+        <div class="plate-head">
+          <div class="plate-head-top">
+            <button class="icon-btn" id="plateBackBtn" aria-label="Back to investigation" title="Back to investigation">
+              <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            </button>
+            <span class="plate-eyebrow">Image intelligence · License plate</span>
+            <span class="plate-engine-pill"><span class="state-dot" id="plateEngineDot"></span><span id="plateEngineText">Checking engine…</span></span>
+          </div>
+          <div class="plate-title-row">
+            <div>
+              <h2 class="plate-title">License Plate</h2>
+              <p class="plate-sub">Detect and read vehicle registration plates in a photo. YOLO locates the plate, OpenCV enhances the crop, and two OCR engines cross-check the reading. When only one engine is available, results are labelled as unverified leads.</p>
+            </div>
+            <div class="plate-head-actions">
+              <span class="plate-updated" id="plateUpdated">—</span>
+              <button class="ghost-btn" id="plateRefreshBtn" title="Refresh License Plate API status">
+                <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
+                <span>Refresh</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="plate-layout">
+          <div class="plate-builder">
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <div class="plate-card-title">Image</div>
+                <span class="plate-chip" id="plateImageChip">No image</span>
+              </div>
+              <button class="plate-drop" id="plateDrop" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                <strong>Drop a photo here or click to browse</strong>
+                <span>JPEG, PNG or WebP · maximum 25 MB</span>
+              </button>
+              <input id="plateFileInput" type="file" accept="image/*" hidden>
+              <div class="plate-preview" id="platePreview" hidden><img id="platePreviewImg" alt="Selected license plate photo"></div>
+              <div class="plate-sample-row">
+                <span class="plate-sample-label">Try a sample</span>
+                <div class="plate-samples" id="plateSamples"></div>
+              </div>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <div class="plate-card-title">Recognition settings</div>
+                <span class="plate-chip" id="plateModeChip">Connecting…</span>
+              </div>
+              <div class="plate-field">
+                <label for="plateMinConfidence">OCR confidence <span id="plateMinConfidenceValue">0.80</span></label>
+                <input id="plateMinConfidence" type="range" min="0.40" max="0.99" step="0.05" value="0.80">
+              </div>
+              <div class="plate-field">
+                <label for="plateDetConfidence">Detection confidence <span id="plateDetConfidenceValue">0.25</span></label>
+                <input id="plateDetConfidence" type="range" min="0.10" max="0.90" step="0.05" value="0.25">
+              </div>
+              <button class="nmap-primary plate-run" id="plateRunBtn" type="button" disabled>
+                <svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+                <span>Recognize plate</span>
+              </button>
+              <p class="plate-hint"><strong>Local processing only.</strong> The photo is sent to the local recognition API and is not uploaded to any third party. Readings are leads, never proof of identity.</p>
+            </div>
+          </div>
+
+          <div class="plate-results" id="plateResults">
+            <div class="plate-empty" id="plateEmpty">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3M14 15h3"/></svg>
+              <h3>No image analysed yet</h3>
+              <p>Upload a clear photo of a vehicle or its plate, or choose one of the bundled samples to see a real recognition run.</p>
+            </div>
+            <div class="plate-working" id="plateWorking" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
+              <h3>Reading plate…</h3>
+              <p>Detecting the plate, enhancing the crop and cross-checking the OCR readings. The first run warms the local models.</p>
+            </div>
+            <div class="plate-error" id="plateError" hidden>
+              <h3>Recognition could not run</h3>
+              <p id="plateErrorText"></p>
+            </div>
+            <div id="plateOutput" hidden>
+              <div class="plate-kpis" id="plateKpis"></div>
+              <div class="plate-notice" id="plateNotice">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                <div id="plateNoticeText"></div>
+              </div>
+              <div class="plate-plates" id="platePlates"></div>
+              <div class="plate-result-actions">
+                <button class="ghost-btn" id="plateNewBtn" type="button">New image</button>
+                <button class="ghost-btn" id="plateCopyBtn" type="button">Copy readings</button>
+                <button class="ghost-btn" id="plateExportBtn" type="button">Export JSON</button>
+              </div>
+              <div class="plate-result-meta" id="plateResultMeta"></div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 </div>
@@ -1938,10 +2643,18 @@
   var KEY_STORE = "orbis-api-key";
   var INVESTIGATION_STORE = "orbis-investigations";
 
+  /* Local service bases are fixed — endpoint fields were removed from the UI. */
+  var SERVICE_BASES = {
+    email: "http://127.0.0.1:8001",
+    face: "http://127.0.0.1:8002",
+    location: "http://127.0.0.1:8000",
+    police: "http://127.0.0.1:8003",
+    nmap: "http://127.0.0.1:8004",
+    plate: "http://127.0.0.1:8005"
+  };
+
   function apiBase() {
-    var el = document.getElementById("apiBase");
-    var base = el && el.value ? el.value.trim() : "";
-    return base.replace(/\/+$/, "");
+    return SERVICE_BASES.email;
   }
 
   function apiKey() {
@@ -2149,11 +2862,8 @@
   var apiStateText = document.getElementById("apiStateText");
   var faceDot = document.getElementById("faceDot");
   var faceStateText = document.getElementById("faceStateText");
-  var faceApiBase = document.getElementById("faceApiBase");
   var locationDot = document.getElementById("locationDot");
   var locationStateText = document.getElementById("locationStateText");
-  var locationApiBase = document.getElementById("locationApiBase");
-  var policeApiBase = document.getElementById("policeApiBase");
   var policeDot = document.getElementById("policeDot");
   var policeStateText = document.getElementById("policeStateText");
   var policeToolList = document.getElementById("policeToolList");
@@ -2184,6 +2894,95 @@
   var policeBackBtn = document.getElementById("policeBackBtn");
   var faceFileInput = document.getElementById("faceFileInput");
   var locationFileInput = document.getElementById("locationFileInput");
+  var nmapDot = document.getElementById("nmapDot");
+  var nmapStateText = document.getElementById("nmapStateText");
+  var nmapToolList = document.getElementById("nmapToolList");
+  var nmapView = document.getElementById("nmapView");
+  var nmapEngineDot = document.getElementById("nmapEngineDot");
+  var nmapEngineText = document.getElementById("nmapEngineText");
+  var nmapUpdated = document.getElementById("nmapUpdated");
+  var nmapTarget = document.getElementById("nmapTarget");
+  var nmapTargetKind = document.getElementById("nmapTargetKind");
+  var nmapRunBtn = document.getElementById("nmapRunBtn");
+  var nmapProfiles = document.getElementById("nmapProfiles");
+  var nmapProfileChip = document.getElementById("nmapProfileChip");
+  var nmapCommand = document.getElementById("nmapCommand");
+  var nmapCopyCmd = document.getElementById("nmapCopyCmd");
+  var nmapPorts = document.getElementById("nmapPorts");
+  var nmapTopPorts = document.getElementById("nmapTopPorts");
+  var nmapTiming = document.getElementById("nmapTiming");
+  var nmapTimeout = document.getElementById("nmapTimeout");
+  var nmapOptVersion = document.getElementById("nmapOptVersion");
+  var nmapOptOs = document.getElementById("nmapOptOs");
+  var nmapOptScripts = document.getElementById("nmapOptScripts");
+  var nmapOptNoPing = document.getElementById("nmapOptNoPing");
+  var nmapOptOpenOnly = document.getElementById("nmapOptOpenOnly");
+  var nmapOptTraceroute = document.getElementById("nmapOptTraceroute");
+  var nmapOptUdp = document.getElementById("nmapOptUdp");
+  var nmapOptIpv6 = document.getElementById("nmapOptIpv6");
+  var nmapEmpty = document.getElementById("nmapEmpty");
+  var nmapScanning = document.getElementById("nmapScanning");
+  var nmapError = document.getElementById("nmapError");
+  var nmapErrorText = document.getElementById("nmapErrorText");
+  var nmapResultBody = document.getElementById("nmapResultBody");
+  var nmapKpis = document.getElementById("nmapKpis");
+  var nmapNotice = document.getElementById("nmapNotice");
+  var nmapNoticeText = document.getElementById("nmapNoticeText");
+  var nmapHosts = document.getElementById("nmapHosts");
+  var nmapResultMeta = document.getElementById("nmapResultMeta");
+  var nmapScanTarget = document.getElementById("nmapScanTarget");
+  var nmapScanProfile = document.getElementById("nmapScanProfile");
+  var nmapElapsed = document.getElementById("nmapElapsed");
+  var nmapCancelBtn = document.getElementById("nmapCancelBtn");
+  var nmapNewBtn = document.getElementById("nmapNewBtn");
+  var nmapCopyJsonBtn = document.getElementById("nmapCopyJsonBtn");
+  var nmapExportBtn = document.getElementById("nmapExportBtn");
+  var nmapRefreshBtn = document.getElementById("nmapRefreshBtn");
+  var nmapBackBtn = document.getElementById("nmapBackBtn");
+
+  var plateToolList = document.getElementById("plateToolList");
+  var plateDot = document.getElementById("plateDot");
+  var plateStateText = document.getElementById("plateStateText");
+  var plateView = document.getElementById("plateView");
+  var plateEngineDot = document.getElementById("plateEngineDot");
+  var plateEngineText = document.getElementById("plateEngineText");
+  var plateUpdated = document.getElementById("plateUpdated");
+  var plateRefreshBtn = document.getElementById("plateRefreshBtn");
+  var plateBackBtn = document.getElementById("plateBackBtn");
+  var plateDrop = document.getElementById("plateDrop");
+  var plateFileInput = document.getElementById("plateFileInput");
+  var platePreview = document.getElementById("platePreview");
+  var platePreviewImg = document.getElementById("platePreviewImg");
+  var plateImageChip = document.getElementById("plateImageChip");
+  var plateSamples = document.getElementById("plateSamples");
+  var plateModeChip = document.getElementById("plateModeChip");
+  var plateMinConfidence = document.getElementById("plateMinConfidence");
+  var plateMinConfidenceValue = document.getElementById("plateMinConfidenceValue");
+  var plateDetConfidence = document.getElementById("plateDetConfidence");
+  var plateDetConfidenceValue = document.getElementById("plateDetConfidenceValue");
+  var plateRunBtn = document.getElementById("plateRunBtn");
+  var plateEmpty = document.getElementById("plateEmpty");
+  var plateWorking = document.getElementById("plateWorking");
+  var plateError = document.getElementById("plateError");
+  var plateErrorText = document.getElementById("plateErrorText");
+  var plateOutput = document.getElementById("plateOutput");
+  var plateKpis = document.getElementById("plateKpis");
+  var plateNotice = document.getElementById("plateNotice");
+  var plateNoticeText = document.getElementById("plateNoticeText");
+  var platePlates = document.getElementById("platePlates");
+  var plateNewBtn = document.getElementById("plateNewBtn");
+  var plateCopyBtn = document.getElementById("plateCopyBtn");
+  var plateExportBtn = document.getElementById("plateExportBtn");
+  var plateResultMeta = document.getElementById("plateResultMeta");
+
+  var plateState = {
+    file: null,
+    result: null,
+    loading: false,
+    samplesLoaded: false,
+    seq: 0
+  };
+
   var sidebar = document.getElementById("sidebar");
   var scrim = document.getElementById("scrim");
   var heroHints = document.getElementById("heroHints");
@@ -2298,14 +3097,18 @@
     if (faceToolList) faceToolList.innerHTML = "";
     if (locationToolList) locationToolList.innerHTML = "";
     if (policeToolList) policeToolList.innerHTML = "";
-    /* Sidebar shows only the four primary tools — engine names are not listed here.
+    if (nmapToolList) nmapToolList.innerHTML = "";
+    if (plateToolList) plateToolList.innerHTML = "";
+    /* Sidebar shows only the primary tools — engine names are not listed here.
        Engine detail stays available in the results panel engine strip. */
-    toolCount.textContent = "4";
+    toolCount.textContent = "6";
     var staticItems = [
       { name: "Email, Username, Phone lookup", tool: "email", list: lookupToolList },
       { name: "Face Lookup", tool: "facial", list: faceToolList },
       { name: "Location lookup", tool: "location", list: locationToolList },
-      { name: "Police Lookup", tool: "police", list: policeToolList }
+      { name: "Police Lookup", tool: "police", list: policeToolList },
+      { name: "Nmap", tool: "nmap", list: nmapToolList },
+      { name: "License Plate", tool: "plate", list: plateToolList }
     ];
     staticItems.forEach(function (item) {
       if (!item.list) return;
@@ -2348,6 +3151,17 @@
       openPoliceView();
       return;
     }
+    if (tool === "nmap") {
+      openNmapView();
+      return;
+    }
+    if (tool === "plate") {
+      openPlateView();
+      return;
+    }
+    closeNmapView();
+    closePoliceView();
+    closePlateView();
     var value = input.value.trim();
     if (!value) {
       showOrbisToast("Enter email, username or number");
@@ -2366,25 +3180,1117 @@
             apiDot.className = "state-dot online";
             apiStateText.textContent = "API connected";
           } else {
+            renderTools([]);
             apiDot.className = "state-dot offline";
             apiStateText.textContent = "API unavailable";
           }
         });
       })
       .catch(function () {
+        renderTools([]);
         apiDot.className = "state-dot offline";
         apiStateText.textContent = "API unavailable";
       });
   }
 
   /* ============================================================
+     Nmap network scanner
+     ============================================================ */
+  var nmapState = {
+    profile: "quick",
+    running: false,
+    controller: null,
+    timer: null,
+    started: 0,
+    result: null
+  };
+
+  var NMAP_PROFILE_FLAGS = {
+    quick: ["-T4", "-F"],
+    service: ["-T4", "-sV", "--version-light", "--top-ports", "200"],
+    intense: ["-T4", "-A"],
+    ping: ["-sn", "-T4"],
+    full: ["-T4", "-p-"],
+    custom: []
+  };
+
+  var NMAP_PROFILE_LABELS = {
+    quick: "Quick scan",
+    service: "Service scan",
+    intense: "Intense scan",
+    ping: "Ping sweep",
+    full: "Full TCP scan",
+    custom: "Custom scan"
+  };
+
+  /* Plain-English explanation for common ports, so the results table is readable
+     without knowing port numbers. The technical service name still appears
+     underneath. */
+  var NMAP_PORT_LABELS = {
+    20: "File transfer data (FTP)",
+    21: "File transfer (FTP)",
+    22: "Secure remote login (SSH)",
+    23: "Unencrypted remote login (Telnet)",
+    25: "Sending email (SMTP)",
+    53: "Website name lookup (DNS)",
+    67: "Network address assignment (DHCP)",
+    68: "Network address client (DHCP)",
+    69: "Simple file transfer (TFTP)",
+    80: "Web page (HTTP)",
+    88: "Windows domain login (Kerberos)",
+    110: "Downloading email (POP3)",
+    111: "Unix service broker (rpcbind)",
+    123: "Clock sync (NTP)",
+    135: "Windows service manager (RPC)",
+    137: "Windows name service (NetBIOS)",
+    138: "Windows datagram service (NetBIOS)",
+    139: "Windows file sharing (NetBIOS)",
+    143: "Email folders (IMAP)",
+    161: "Device monitoring (SNMP)",
+    162: "Device alerts (SNMP trap)",
+    389: "Directory login (LDAP)",
+    443: "Secure web page (HTTPS)",
+    445: "Windows file sharing (SMB)",
+    465: "Secure email sending (SMTPS)",
+    514: "System logs (syslog)",
+    587: "Sending email (submission)",
+    631: "Printer control (IPP)",
+    636: "Secure directory login (LDAPS)",
+    873: "File sync (rsync)",
+    993: "Secure email folders (IMAPS)",
+    995: "Secure email download (POP3S)",
+    1080: "Proxy server (SOCKS)",
+    1433: "Microsoft SQL database",
+    1521: "Oracle database",
+    1723: "VPN tunnel (PPTP)",
+    1883: "Smart-device messaging (MQTT)",
+    1900: "Device discovery (UPnP)",
+    2049: "Network file system (NFS)",
+    2181: "Zookeeper coordination",
+    2375: "Docker control (unencrypted)",
+    2376: "Docker control (encrypted)",
+    3000: "Web app / dev server",
+    3306: "MySQL database",
+    3389: "Remote desktop (RDP)",
+    4000: "Web app / dev server",
+    5000: "Web app / dev server",
+    5060: "Internet calls (SIP)",
+    5061: "Secure internet calls (SIPS)",
+    5353: "Local device discovery (mDNS)",
+    5357: "Windows media sharing (UPnP)",
+    5432: "PostgreSQL database",
+    5601: "Kibana dashboard",
+    5672: "Message queue (AMQP)",
+    5900: "Remote desktop (VNC)",
+    5984: "CouchDB database",
+    6379: "Redis cache",
+    6443: "Kubernetes API",
+    7001: "WebLogic app server",
+    8080: "Web app or proxy (HTTP)",
+    8081: "Web app or proxy (HTTP)",
+    8082: "Web app or proxy (HTTP)",
+    8086: "InfluxDB database",
+    8443: "Secure web app (HTTPS alt)",
+    8765: "This ORBIS dashboard",
+    8888: "Web app / dev server",
+    9000: "Web app / PHP-FPM",
+    9090: "Web app / monitoring",
+    9092: "Kafka message broker",
+    9100: "Printer printing port",
+    9200: "Elasticsearch search",
+    9300: "Elasticsearch cluster",
+    9418: "Git repository",
+    9443: "Secure web app (HTTPS alt)",
+    10000: "Web app / admin panel",
+    10250: "Kubernetes node agent (kubelet)",
+    11211: "Memcached cache",
+    15672: "RabbitMQ admin panel",
+    27017: "MongoDB database",
+    50000: "SAP application",
+    61616: "ActiveMQ message broker"
+  };
+
+  // Ports in the 8000s are usually local web apps; label them all the same way.
+  for (var nmapPort = 8000; nmapPort <= 8010; nmapPort++) {
+    if (!NMAP_PORT_LABELS[nmapPort]) NMAP_PORT_LABELS[nmapPort] = "Web app / dev server";
+  }
+  NMAP_PORT_LABELS[8000] = "Location API server";
+  NMAP_PORT_LABELS[8001] = "Email / OSINT API server";
+  NMAP_PORT_LABELS[8002] = "Face API server";
+  NMAP_PORT_LABELS[8003] = "Police API server";
+  NMAP_PORT_LABELS[8004] = "This Nmap API";
+
+  function nmapPortLabel(port) {
+    return NMAP_PORT_LABELS[port] || "";
+  }
+
+  function nmapBase() {
+    return SERVICE_BASES.nmap;
+  }
+
+  function nmapProfileLabel(profile) {
+    return NMAP_PROFILE_LABELS[profile] || "Scan";
+  }
+
+  function nmapClassifyTarget(value) {
+    value = (value || "").trim();
+    if (!value) return "auto";
+    if (/^(?:\d{1,3}\.){3}\d{1,3}\/\d{1,2}$/.test(value)) return "CIDR";
+    if (value.indexOf(":") !== -1 && /^[0-9a-fA-F:\/%]+$/.test(value)) return "IPv6";
+    if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(value)) return "IPv4";
+    return "host";
+  }
+
+  function nmapBuildPreview() {
+    var profile = nmapState.profile;
+    var flags = (NMAP_PROFILE_FLAGS[profile] || []).slice();
+    if (profile !== "ping") {
+      if (nmapOptVersion && nmapOptVersion.checked && flags.indexOf("-sV") === -1) flags.push("-sV");
+      if (nmapOptOs && nmapOptOs.checked) flags.push("-O");
+      if (nmapOptScripts && nmapOptScripts.checked) flags.push("-sC");
+      if (nmapOptNoPing && nmapOptNoPing.checked) flags.push("-Pn");
+      if (nmapOptOpenOnly && nmapOptOpenOnly.checked) flags.push("--open");
+      if (nmapOptUdp && nmapOptUdp.checked) flags.push("-sU");
+      if (nmapOptTraceroute && nmapOptTraceroute.checked) flags.push("--traceroute");
+    }
+    if (nmapOptIpv6 && nmapOptIpv6.checked) flags.push("-6");
+    var timing = nmapTiming ? nmapTiming.value : "4";
+    flags = flags.filter(function (flag) { return !/^-T\d$/.test(flag); });
+    flags.push("-T" + timing);
+
+    var ports = nmapPorts ? nmapPorts.value.trim() : "";
+    var top = nmapTopPorts ? nmapTopPorts.value.trim() : "";
+    if (profile !== "ping" && (ports || top)) {
+      var cleaned = [];
+      for (var i = 0; i < flags.length; i++) {
+        var flag = flags[i];
+        if (flag === "-F" || flag === "-p-" || flag === "-p") continue;
+        if (flag === "--top-ports") { i += 1; continue; }
+        cleaned.push(flag);
+      }
+      if (ports) {
+        cleaned.push("-p", ports);
+      } else {
+        cleaned.push("--top-ports", top);
+      }
+      flags = cleaned;
+    }
+
+    var target = nmapTarget && nmapTarget.value.trim() ? nmapTarget.value.trim() : "<target>";
+    return "nmap " + flags.join(" ") + " " + target;
+  }
+
+  function nmapUpdatePreview() {
+    if (nmapCommand) nmapCommand.textContent = nmapBuildPreview();
+    if (nmapProfileChip) nmapProfileChip.textContent = nmapProfileLabel(nmapState.profile).replace(" scan", "");
+    if (nmapTargetKind) nmapTargetKind.textContent = nmapClassifyTarget(nmapTarget ? nmapTarget.value : "");
+  }
+
+  function nmapSetProfile(profile) {
+    nmapState.profile = profile;
+    Array.prototype.forEach.call(document.querySelectorAll(".nmap-profile"), function (button) {
+      button.classList.toggle("active", button.getAttribute("data-profile") === profile);
+    });
+    nmapUpdatePreview();
+  }
+
+  function refreshNmapApi() {
+    var base = nmapBase();
+    if (!base) {
+      if (nmapDot) nmapDot.className = "state-dot offline";
+      if (nmapStateText) nmapStateText.textContent = "API endpoint missing";
+      if (nmapEngineDot) nmapEngineDot.className = "state-dot offline";
+      if (nmapEngineText) nmapEngineText.textContent = "Offline";
+      return;
+    }
+    fetch(base + "/api/health", { cache: "no-store" })
+      .then(function (res) {
+        return res.text().then(function (text) {
+          var data = {};
+          try { data = text ? JSON.parse(text) : {}; } catch (e) {}
+          return { ok: res.ok, data: data };
+        });
+      })
+      .then(function (result) {
+        if (!result.ok) throw new Error("HTTP error");
+        var nmap = result.data.nmap || {};
+        if (nmapDot) nmapDot.className = "state-dot online";
+        if (nmapStateText) nmapStateText.textContent = nmap.available ? "API connected · Nmap" : "API connected · fallback";
+        if (nmapEngineDot) nmapEngineDot.className = "state-dot online";
+        if (nmapEngineText) {
+          nmapEngineText.textContent = nmap.available
+            ? (nmap.version || "Nmap ready") + (nmap.npcap === false ? " · connect mode" : "")
+            : "Built-in TCP scanner";
+        }
+        if (nmapUpdated) {
+          nmapUpdated.textContent = "Updated " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        }
+      })
+      .catch(function () {
+        if (nmapDot) nmapDot.className = "state-dot offline";
+        if (nmapStateText) nmapStateText.textContent = "API unavailable";
+        if (nmapEngineDot) nmapEngineDot.className = "state-dot offline";
+        if (nmapEngineText) nmapEngineText.textContent = "Offline";
+        if (nmapUpdated) nmapUpdated.textContent = "—";
+      });
+  }
+
+  function openNmapView() {
+    if (!nmapView) return;
+    closeSidebar();
+    if (policeView && !policeView.hidden) {
+      policeView.hidden = true;
+      if (policeProfile) policeProfile.classList.remove("open");
+    }
+    nmapView.hidden = false;
+    hero.hidden = true;
+    panelShell.hidden = true;
+    stripEl.hidden = true;
+    exportBtn.disabled = true;
+    contextValue.textContent = "Nmap · Network scanner";
+    contextValue.classList.remove("idle");
+    document.getElementById("content").scrollTo({ top: 0, behavior: "smooth" });
+    refreshNmapApi();
+    nmapUpdatePreview();
+    setTimeout(function () {
+      if (nmapTarget && !nmapTarget.value) nmapTarget.focus();
+    }, 180);
+  }
+
+  function hideNmapView() {
+    if (nmapView) nmapView.hidden = true;
+  }
+
+  function closeNmapView() {
+    if (!nmapView || nmapView.hidden) return;
+    nmapView.hidden = true;
+    hero.hidden = false;
+    if (currentReport) {
+      hero.classList.add("compact");
+      panelShell.hidden = false;
+      exportBtn.disabled = false;
+      var name = reportTargetName(currentReport);
+      contextValue.textContent = name + (currentReport.target_type ? " · " + currentReport.target_type : "");
+      contextValue.classList.remove("idle");
+    } else {
+      hero.classList.remove("compact");
+      panelShell.hidden = true;
+      exportBtn.disabled = true;
+      contextValue.textContent = "No active target";
+      contextValue.classList.add("idle");
+    }
+    document.getElementById("content").scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function nmapShowEmpty() {
+    if (nmapEmpty) nmapEmpty.hidden = false;
+    if (nmapScanning) nmapScanning.hidden = true;
+    if (nmapError) nmapError.hidden = true;
+    if (nmapResultBody) nmapResultBody.hidden = true;
+  }
+
+  function nmapShowScanning(target, label) {
+    if (nmapEmpty) nmapEmpty.hidden = true;
+    if (nmapError) nmapError.hidden = true;
+    if (nmapResultBody) nmapResultBody.hidden = true;
+    if (nmapScanning) nmapScanning.hidden = false;
+    if (nmapScanTarget) nmapScanTarget.textContent = target;
+    if (nmapScanProfile) nmapScanProfile.textContent = label;
+    if (nmapElapsed) nmapElapsed.textContent = "0.0s";
+  }
+
+  function nmapShowError(message) {
+    if (nmapEmpty) nmapEmpty.hidden = true;
+    if (nmapScanning) nmapScanning.hidden = true;
+    if (nmapResultBody) nmapResultBody.hidden = true;
+    if (nmapError) nmapError.hidden = false;
+    var text = message || "The scan failed.";
+    if (/failed to fetch|networkerror|load failed/i.test(text)) {
+      text += "\n\nStart the local API first:\n.\\nmap_api\\start-nmap-api.ps1";
+    }
+    if (nmapErrorText) nmapErrorText.textContent = text;
+  }
+
+  function runNmapScan() {
+    if (nmapState.running) return;
+    var target = nmapTarget ? nmapTarget.value.trim() : "";
+    if (!target) {
+      showOrbisToast("Enter a target to scan");
+      if (nmapTarget) nmapTarget.focus();
+      return;
+    }
+    var base = nmapBase();
+    if (!base) {
+      nmapShowError("Set the Nmap API endpoint in the sidebar, then try again.");
+      return;
+    }
+    var topPorts = nmapTopPorts && nmapTopPorts.value ? parseInt(nmapTopPorts.value, 10) : null;
+    var timeout = nmapTimeout && nmapTimeout.value ? parseInt(nmapTimeout.value, 10) : 120;
+    var payload = {
+      target: target,
+      profile: nmapState.profile,
+      ports: nmapPorts ? nmapPorts.value.trim() : "",
+      top_ports: topPorts && isFinite(topPorts) ? topPorts : null,
+      timing: nmapTiming ? parseInt(nmapTiming.value, 10) : 4,
+      timeout_seconds: timeout && isFinite(timeout) ? timeout : 120,
+      options: {
+        version: !!(nmapOptVersion && nmapOptVersion.checked),
+        os: !!(nmapOptOs && nmapOptOs.checked),
+        scripts: !!(nmapOptScripts && nmapOptScripts.checked),
+        no_ping: !!(nmapOptNoPing && nmapOptNoPing.checked),
+        open_only: !!(nmapOptOpenOnly && nmapOptOpenOnly.checked),
+        traceroute: !!(nmapOptTraceroute && nmapOptTraceroute.checked),
+        udp: !!(nmapOptUdp && nmapOptUdp.checked),
+        ipv6: !!(nmapOptIpv6 && nmapOptIpv6.checked)
+      }
+    };
+
+    nmapState.running = true;
+    nmapState.started = Date.now();
+    nmapState.result = null;
+    if (nmapRunBtn) nmapRunBtn.disabled = true;
+    nmapShowScanning(target, nmapProfileLabel(nmapState.profile));
+    if (nmapState.timer) clearInterval(nmapState.timer);
+    nmapState.timer = setInterval(function () {
+      var seconds = (Date.now() - nmapState.started) / 1000;
+      if (nmapElapsed) nmapElapsed.textContent = seconds.toFixed(1) + "s";
+    }, 100);
+
+    var controller = new AbortController();
+    nmapState.controller = controller;
+
+    fetch(base + "/api/nmap/scan", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    })
+      .then(function (res) {
+        return res.text().then(function (text) {
+          var data = {};
+          try { data = text ? JSON.parse(text) : {}; } catch (e) { data = { error: text }; }
+          return { ok: res.ok, status: res.status, data: data };
+        });
+      })
+      .then(function (result) {
+        if (!result.ok) {
+          throw new Error((result.data && result.data.error) || ("HTTP " + result.status));
+        }
+        renderNmapResult(result.data);
+      })
+      .catch(function (error) {
+        if (error && error.name === "AbortError") {
+          nmapShowEmpty();
+          showOrbisToast("Scan cancelled");
+        } else {
+          nmapShowError(error && error.message ? error.message : String(error));
+        }
+      })
+      .then(function () {
+        nmapState.running = false;
+        if (nmapRunBtn) nmapRunBtn.disabled = false;
+        if (nmapState.timer) clearInterval(nmapState.timer);
+        nmapState.timer = null;
+        nmapState.controller = null;
+      });
+  }
+
+  function nmapKpi(label, value, suffix) {
+    var dl = document.createElement("dl");
+    dl.className = "nmap-kpi";
+    var dt = document.createElement("dt");
+    dt.textContent = label;
+    var dd = document.createElement("dd");
+    dd.textContent = String(value);
+    if (suffix) {
+      var small = document.createElement("small");
+      small.textContent = suffix;
+      dd.appendChild(small);
+    }
+    dl.appendChild(dt);
+    dl.appendChild(dd);
+    return dl;
+  }
+
+  function nmapHostCard(host) {
+    var card = document.createElement("div");
+    card.className = "nmap-host";
+
+    var head = document.createElement("div");
+    head.className = "nmap-host-head";
+    var icon = document.createElement("span");
+    icon.className = "nmap-host-icon";
+    icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>';
+    var id = document.createElement("div");
+    id.className = "nmap-host-id";
+    var addr = document.createElement("div");
+    addr.className = "nmap-host-addr";
+    addr.textContent = host.address || "unknown";
+    var name = document.createElement("div");
+    name.className = "nmap-host-name";
+    name.textContent = host.hostname || (host.address_type === "ipv6" ? "IPv6 host" : "No reverse name");
+    id.appendChild(addr);
+    id.appendChild(name);
+    var detailBits = [];
+    if (host.os && host.os.length) detailBits.push(host.os[0]);
+    if (host.mac) detailBits.push(host.mac + (host.vendor ? " · " + host.vendor : ""));
+    if (detailBits.length) {
+      var detail = document.createElement("div");
+      detail.className = "nmap-host-detail";
+      detail.textContent = detailBits.join("  ·  ");
+      id.appendChild(detail);
+    }
+
+    var badges = document.createElement("div");
+    badges.className = "nmap-host-badges";
+    var state = document.createElement("span");
+    var stateName = (host.state || "unknown").toLowerCase();
+    state.className = "nmap-badge " + stateName;
+    var dot = document.createElement("span");
+    dot.className = "dot";
+    state.appendChild(dot);
+    state.appendChild(document.createTextNode(host.state || "unknown"));
+    badges.appendChild(state);
+
+    var ports = host.ports || [];
+    var openCount = ports.filter(function (port) { return port.state === "open"; }).length;
+    var portsBadge = document.createElement("span");
+    portsBadge.className = "nmap-badge";
+    portsBadge.textContent = openCount + " open " + (openCount === 1 ? "port" : "ports");
+    badges.appendChild(portsBadge);
+
+    if (host.latency_ms !== null && host.latency_ms !== undefined) {
+      var latency = document.createElement("span");
+      latency.className = "nmap-badge";
+      latency.textContent = host.latency_ms + " ms";
+      badges.appendChild(latency);
+    }
+    if (host.os && host.os.length) {
+      var osBadge = document.createElement("span");
+      osBadge.className = "nmap-badge";
+      osBadge.textContent = host.os[0];
+      osBadge.title = host.os.join(" · ");
+      badges.appendChild(osBadge);
+    }
+
+    head.appendChild(icon);
+    head.appendChild(id);
+    head.appendChild(badges);
+    card.appendChild(head);
+
+    if (!ports.length) {
+      var empty = document.createElement("div");
+      empty.className = "nmap-host-empty";
+      empty.textContent = host.state === "up" ? "No open ports reported for this host." : "No response from this host.";
+      card.appendChild(empty);
+      return card;
+    }
+
+    var wrap = document.createElement("div");
+    wrap.className = "nmap-port-wrap";
+    var table = document.createElement("table");
+    table.className = "nmap-ports";
+    var thead = document.createElement("thead");
+    thead.innerHTML = "<tr><th>Port</th><th>State</th><th>What it is</th><th>Version</th></tr>";
+    table.appendChild(thead);
+    var tbody = document.createElement("tbody");
+    ports
+      .slice()
+      .sort(function (a, b) {
+        var rank = { open: 0, filtered: 1, closed: 2 };
+        var diff = (rank[a.state] === undefined ? 3 : rank[a.state]) - (rank[b.state] === undefined ? 3 : rank[b.state]);
+        return diff !== 0 ? diff : (a.port || 0) - (b.port || 0);
+      })
+      .forEach(function (port) {
+        var tr = document.createElement("tr");
+        var portCell = document.createElement("td");
+        portCell.className = "nmap-port";
+        portCell.textContent = (port.port || 0) + "/" + (port.protocol || "tcp");
+        var stateCell = document.createElement("td");
+        var stateSpan = document.createElement("span");
+        stateSpan.className = "nmap-state " + (port.state || "unknown");
+        stateSpan.textContent = port.state || "unknown";
+        stateCell.appendChild(stateSpan);
+        var serviceCell = document.createElement("td");
+        serviceCell.className = "nmap-service";
+        var friendly = nmapPortLabel(port.port);
+        if (friendly) {
+          var friendlyEl = document.createElement("span");
+          friendlyEl.className = "nmap-service-label";
+          friendlyEl.textContent = friendly;
+          serviceCell.appendChild(friendlyEl);
+          if (port.service) {
+            var techEl = document.createElement("span");
+            techEl.className = "nmap-service-tech";
+            techEl.textContent = port.service;
+            serviceCell.appendChild(techEl);
+          }
+        } else if (port.service) {
+          var techOnly = document.createElement("span");
+          techOnly.className = "nmap-service-label";
+          techOnly.textContent = port.service;
+          serviceCell.appendChild(techOnly);
+        } else {
+          var unknownEl = document.createElement("span");
+          unknownEl.className = "nmap-service-tech";
+          unknownEl.textContent = "Unknown service";
+          serviceCell.appendChild(unknownEl);
+        }
+        var versionCell = document.createElement("td");
+        versionCell.className = "nmap-version";
+        versionCell.textContent = [port.product, port.version, port.extrainfo].filter(Boolean).join(" ") || "—";
+        tr.appendChild(portCell);
+        tr.appendChild(stateCell);
+        tr.appendChild(serviceCell);
+        tr.appendChild(versionCell);
+        tbody.appendChild(tr);
+      });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    card.appendChild(wrap);
+    return card;
+  }
+
+  function renderNmapResult(data) {
+    nmapState.result = data;
+    var summary = data.summary || {};
+    if (nmapKpis) {
+      nmapKpis.innerHTML = "";
+      var duration = ((data.duration_ms || 0) / 1000).toFixed(1);
+      nmapKpis.appendChild(nmapKpi("Hosts up", summary.hosts_up || 0, "/ " + (summary.hosts_total || 0)));
+      nmapKpis.appendChild(nmapKpi("Open ports", summary.open_ports || 0));
+      nmapKpis.appendChild(nmapKpi("Services", summary.services || 0));
+      nmapKpis.appendChild(nmapKpi("Duration", duration, "s"));
+    }
+
+    var notices = [];
+    if (data.notice) notices.push(data.notice);
+    if (data.warnings && data.warnings.length) notices.push(data.warnings.join(" · "));
+    if (notices.length) {
+      if (nmapNotice) nmapNotice.hidden = false;
+      if (nmapNoticeText) nmapNoticeText.textContent = notices.join(" ");
+    } else if (nmapNotice) {
+      nmapNotice.hidden = true;
+    }
+
+    if (nmapHosts) {
+      nmapHosts.innerHTML = "";
+      var hosts = data.hosts || [];
+      if (!hosts.length) {
+        var none = document.createElement("div");
+        none.className = "nmap-host";
+        var empty = document.createElement("div");
+        empty.className = "nmap-host-empty";
+        empty.textContent = "No hosts responded. Try a different target or a less restrictive profile.";
+        none.appendChild(empty);
+        nmapHosts.appendChild(none);
+      } else {
+        hosts.forEach(function (host) { nmapHosts.appendChild(nmapHostCard(host)); });
+      }
+    }
+
+    if (nmapResultMeta) {
+      var parts = [];
+      if (data.command) parts.push("$ " + data.command);
+      if (data.engine_label) parts.push(data.engine_label);
+      if (data.started_at) parts.push(data.started_at);
+      nmapResultMeta.textContent = parts.join("  ·  ");
+    }
+
+    if (nmapEmpty) nmapEmpty.hidden = true;
+    if (nmapScanning) nmapScanning.hidden = true;
+    if (nmapError) nmapError.hidden = true;
+    if (nmapResultBody) nmapResultBody.hidden = false;
+  }
+
+  function nmapCopyText(text, label) {
+    if (!text) return;
+    function done() { showOrbisToast(label + " copied"); }
+    function fallback() {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand("copy"); done(); } catch (e) { showOrbisToast("Copy failed"); }
+      document.body.removeChild(area);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function nmapExportJson() {
+    if (!nmapState.result) return;
+    var target = (nmapState.result.target || "scan").replace(/[^A-Za-z0-9._-]+/g, "_");
+    var blob = new Blob([JSON.stringify(nmapState.result, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = "nmap-" + target + "-" + Date.now() + ".json";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    showOrbisToast("Scan exported");
+  }
+
+  function nmapBindEvents() {
+    if (nmapProfiles) {
+      nmapProfiles.addEventListener("click", function (event) {
+        var button = event.target.closest ? event.target.closest(".nmap-profile") : null;
+        if (!button) return;
+        nmapSetProfile(button.getAttribute("data-profile"));
+      });
+    }
+    [nmapTarget, nmapPorts, nmapTopPorts, nmapTiming, nmapOptVersion, nmapOptOs,
+      nmapOptScripts, nmapOptNoPing, nmapOptOpenOnly, nmapOptTraceroute, nmapOptUdp,
+      nmapOptIpv6].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener("input", nmapUpdatePreview);
+      el.addEventListener("change", nmapUpdatePreview);
+    });
+    if (nmapRunBtn) nmapRunBtn.addEventListener("click", runNmapScan);
+    if (nmapCancelBtn) {
+      nmapCancelBtn.addEventListener("click", function () {
+        if (nmapState.controller) nmapState.controller.abort();
+      });
+    }
+    if (nmapNewBtn) {
+      nmapNewBtn.addEventListener("click", function () {
+        nmapShowEmpty();
+        nmapUpdatePreview();
+        if (nmapTarget) nmapTarget.focus();
+      });
+    }
+    if (nmapCopyCmd) {
+      nmapCopyCmd.addEventListener("click", function () {
+        nmapCopyText(nmapCommand ? nmapCommand.textContent : "", "Command");
+      });
+    }
+    if (nmapCopyJsonBtn) {
+      nmapCopyJsonBtn.addEventListener("click", function () {
+        if (nmapState.result) nmapCopyText(JSON.stringify(nmapState.result, null, 2), "JSON");
+      });
+    }
+    if (nmapExportBtn) nmapExportBtn.addEventListener("click", nmapExportJson);
+    if (nmapRefreshBtn) nmapRefreshBtn.addEventListener("click", refreshNmapApi);
+    if (nmapBackBtn) nmapBackBtn.addEventListener("click", closeNmapView);
+    if (nmapTarget) {
+      nmapTarget.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          runNmapScan();
+        }
+      });
+    }
+  }
+
+  nmapBindEvents();
+  nmapUpdatePreview();
+
+  /* ============================================================
+     License Plate recognition
+     ============================================================ */
+  function plateBase() {
+    return SERVICE_BASES.plate;
+  }
+
+  function setPlateEngine(online, message) {
+    if (plateEngineDot) plateEngineDot.className = "state-dot " + (online ? "online" : "offline");
+    if (plateEngineText) plateEngineText.textContent = message;
+    if (plateDot) plateDot.className = "state-dot " + (online ? "online" : "offline");
+    if (plateStateText) plateStateText.textContent = message;
+  }
+
+  function refreshPlateStatus() {
+    fetch(plateBase() + "/api/health")
+      .then(function (res) {
+        return parseResponse(res).then(function (data) { return { ok: res.ok, data: data }; });
+      })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.data.detail || ("HTTP " + r.status));
+        var d = r.data;
+        var consensus = d.mode === "consensus";
+        var modeLabel = consensus ? "Two-engine consensus" : "Single-engine leads";
+        setPlateEngine(true, "API connected · " + modeLabel);
+        if (plateUpdated) plateUpdated.textContent = "Updated " + new Date().toLocaleDateString();
+        if (plateModeChip) plateModeChip.textContent = modeLabel;
+        loadPlateSamples();
+      })
+      .catch(function () {
+        setPlateEngine(false, "API unavailable");
+        if (plateModeChip) plateModeChip.textContent = "Offline";
+      });
+  }
+
+  function loadPlateSamples() {
+    if (plateState.samplesLoaded || !plateSamples) return;
+    plateState.samplesLoaded = true;
+    fetch(plateBase() + "/api/v1/samples")
+      .then(function (res) { return res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status)); })
+      .then(function (data) {
+        if (!plateSamples) return;
+        plateSamples.innerHTML = "";
+        (data.samples || []).forEach(function (sample) {
+          var btn = document.createElement("button");
+          btn.className = "plate-sample";
+          btn.type = "button";
+          btn.textContent = sample.label || sample.name;
+          btn.title = "Run recognition on " + sample.name;
+          btn.addEventListener("click", function () {
+            fetch(plateBase() + sample.url)
+              .then(function (res) { return res.blob(); })
+              .then(function (blob) {
+                setPlateFile(new File([blob], sample.name, { type: "image/jpeg" }));
+                if (plateRunBtn) plateRunBtn.focus();
+              })
+              .catch(function () { showOrbisToast("Could not load sample"); });
+          });
+          plateSamples.appendChild(btn);
+        });
+      })
+      .catch(function () { plateState.samplesLoaded = false; });
+  }
+
+  function plateSetView(view) {
+    if (plateEmpty) plateEmpty.hidden = view !== "empty";
+    if (plateWorking) plateWorking.hidden = view !== "working";
+    if (plateError) plateError.hidden = view !== "error";
+    if (plateOutput) plateOutput.hidden = view !== "output";
+  }
+
+  function setPlateFile(file) {
+    if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      showOrbisToast("Image is larger than 25 MB");
+      return;
+    }
+    if (file.type && file.type.indexOf("image/") !== 0) {
+      showOrbisToast("Choose a JPEG, PNG or WebP image");
+      return;
+    }
+    plateState.file = file;
+    plateState.result = null;
+    if (plateImageChip) plateImageChip.textContent = file.name;
+    if (platePreviewImg) platePreviewImg.src = URL.createObjectURL(file);
+    if (platePreview) platePreview.hidden = false;
+    if (plateRunBtn) plateRunBtn.disabled = false;
+    plateSetView("empty");
+  }
+
+  function plateReset() {
+    plateState.seq++;
+    plateState.file = null;
+    plateState.result = null;
+    plateState.loading = false;
+    if (plateFileInput) plateFileInput.value = "";
+    if (plateImageChip) plateImageChip.textContent = "No image";
+    if (platePreview) platePreview.hidden = true;
+    if (platePreviewImg) platePreviewImg.removeAttribute("src");
+    if (plateRunBtn) plateRunBtn.disabled = true;
+    if (plateResultMeta) plateResultMeta.textContent = "";
+    plateSetView("empty");
+  }
+
+  function plateKpi(label, value, small) {
+    var wrap = document.createElement("div");
+    wrap.className = "plate-kpi";
+    var dt = document.createElement("dt");
+    dt.textContent = label;
+    var dd = document.createElement("dd");
+    dd.textContent = value;
+    if (small) {
+      var s = document.createElement("small");
+      s.textContent = small;
+      dd.appendChild(s);
+    }
+    wrap.appendChild(dt);
+    wrap.appendChild(dd);
+    return wrap;
+  }
+
+  function plateReading(title, reading, threshold) {
+    var box = document.createElement("div");
+    box.className = "plate-reading";
+    var name = document.createElement("div");
+    name.className = "plate-reading-name";
+    name.textContent = title;
+    box.appendChild(name);
+    if (!reading) {
+      var none = document.createElement("div");
+      none.className = "plate-reading-text none";
+      none.textContent = "No reading";
+      box.appendChild(none);
+      var why = document.createElement("div");
+      why.className = "plate-reading-conf";
+      why.textContent = "Engine unavailable or no text detected";
+      box.appendChild(why);
+      return box;
+    }
+    var text = document.createElement("div");
+    text.className = "plate-reading-text";
+    text.textContent = reading.text || "—";
+    box.appendChild(text);
+    var conf = document.createElement("div");
+    conf.className = "plate-reading-conf";
+    var pct = Math.round((Number(reading.confidence) || 0) * 100);
+    conf.textContent = "Confidence " + pct + "% · threshold " + Math.round((threshold || 0) * 100) + "%" +
+      (reading.normalized && reading.normalized !== reading.text ? " · normalized " + reading.normalized : "");
+    box.appendChild(conf);
+    var bar = document.createElement("div");
+    bar.className = "plate-bar";
+    var fill = document.createElement("span");
+    fill.style.width = Math.max(0, Math.min(100, pct)) + "%";
+    bar.appendChild(fill);
+    box.appendChild(bar);
+    return box;
+  }
+
+  function plateBadge(text, cls) {
+    var badge = document.createElement("span");
+    badge.className = "plate-badge " + cls;
+    var dot = document.createElement("span");
+    dot.className = "dot";
+    badge.appendChild(dot);
+    badge.appendChild(document.createTextNode(text));
+    return badge;
+  }
+
+  function renderPlateResult(data) {
+    if (!plateKpis || !platePlates) return;
+    plateKpis.innerHTML = "";
+    platePlates.innerHTML = "";
+    var consensus = data.mode === "consensus";
+    var detections = (data.plates || []).length;
+    var leads = data.leads || [];
+    var accepted = data.accepted_plates || [];
+
+    plateKpis.appendChild(plateKpi("Detections", String(detections)));
+    plateKpis.appendChild(plateKpi("Confirmed", String(accepted.length), consensus ? "both engines" : "requires 2 engines"));
+    plateKpis.appendChild(plateKpi("Leads", String(leads.length), consensus ? "agreement" : "unverified"));
+    plateKpis.appendChild(plateKpi("Processing", String(data.processing_ms || 0), "ms"));
+
+    if (plateNoticeText) {
+      if (consensus) {
+        plateNoticeText.innerHTML = "<strong>Two-engine consensus.</strong> A plate is shown as confirmed only when EasyOCR and PaddleOCR are both confident and return the same normalized reading. Readings are still investigative leads, not proof of identity.";
+      } else {
+        var reason = (data.engines && data.engines.paddleocr && data.engines.paddleocr.reason) || "second OCR engine unavailable";
+        plateNoticeText.innerHTML = "<strong>Single-engine mode.</strong> PaddleOCR is unavailable on this machine, so no plate can be confirmed. EasyOCR readings are shown below as unverified leads. Reason: " + String(reason).replace(/</g, "&lt;") + ".";
+      }
+    }
+
+    var primary = consensus ? accepted : leads.map(function (l) { return l.plate; }).filter(Boolean);
+    if (!primary.length) {
+      var empty = document.createElement("div");
+      empty.className = "plate-empty";
+      empty.innerHTML = "<h3>No plate reading</h3><p>No plate passed the available checks. Try a sharper, closer photo with the plate filling more of the frame, or lower the OCR confidence threshold.</p>";
+      platePlates.appendChild(empty);
+    } else {
+      primary.forEach(function (value, index) {
+        var lead = !consensus ? leads[index] : null;
+        var source = null;
+        if (lead && data.plates && data.plates[lead.index - 1]) source = data.plates[lead.index - 1];
+        var card = document.createElement("div");
+        card.className = "plate-plate";
+        card.style.animationDelay = Math.min(index * 30, 240) + "ms";
+
+        var head = document.createElement("div");
+        head.className = "plate-plate-head";
+        var icon = document.createElement("div");
+        icon.className = "plate-plate-icon";
+        icon.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3M14 15h3"/></svg>';
+        head.appendChild(icon);
+        var id = document.createElement("div");
+        id.className = "plate-plate-id";
+        var val = document.createElement("div");
+        val.className = "plate-plate-value";
+        val.textContent = value || "—";
+        id.appendChild(val);
+        var sub = document.createElement("div");
+        sub.className = "plate-plate-sub";
+        sub.textContent = "Reading " + (index + 1) + " · " + (data.image || "upload");
+        id.appendChild(sub);
+        head.appendChild(id);
+        var badges = document.createElement("div");
+        badges.className = "plate-badges";
+        badges.appendChild(plateBadge(consensus ? "Confirmed" : "Unverified lead", consensus ? "confirmed" : "unverified"));
+        if (lead) badges.appendChild(plateBadge(Math.round(lead.confidence * 100) + "% OCR", ""));
+        head.appendChild(badges);
+        card.appendChild(head);
+
+        if (source || (data.plates && data.plates.length)) {
+          var plate = source || data.plates[0];
+          var readings = document.createElement("div");
+          readings.className = "plate-readings";
+          var threshold = (plate.gate && plate.gate.thresholds && plate.gate.thresholds.easyocr) || 0.8;
+          readings.appendChild(plateReading("EasyOCR", plate.easyocr, threshold));
+          readings.appendChild(plateReading("PaddleOCR", plate.paddleocr, (plate.gate && plate.gate.thresholds && plate.gate.thresholds.paddleocr) || 0.8));
+          card.appendChild(readings);
+
+          var foot = document.createElement("div");
+          foot.className = "plate-plate-foot";
+          var bits = [];
+          if (typeof plate.detection_confidence === "number") bits.push("Detection " + Math.round(plate.detection_confidence * 100) + "%");
+          if (plate.box) bits.push("Box " + [plate.box.x1, plate.box.y1, plate.box.x2, plate.box.y2].join(", "));
+          foot.appendChild(document.createTextNode(bits.join(" · ")));
+          if (lead && lead.reasons && lead.reasons.length) {
+            var reasons = document.createElement("span");
+            reasons.className = "plate-reasons";
+            reasons.textContent = "Gate: " + lead.reasons.join(", ");
+            foot.appendChild(reasons);
+          }
+          card.appendChild(foot);
+        }
+        platePlates.appendChild(card);
+      });
+    }
+
+    if (plateResultMeta) {
+      var size = data.image_size || {};
+      plateResultMeta.textContent = (data.image || "upload") + " · " + (size.width || "?") + "x" + (size.height || "?") +
+        " · " + (data.mode || "") + " · " + (data.processing_ms || 0) + " ms";
+    }
+    plateSetView("output");
+  }
+
+  function runPlateRecognition() {
+    if (plateState.loading || !plateState.file) return;
+    var seq = ++plateState.seq;
+    plateState.loading = true;
+    if (plateRunBtn) plateRunBtn.disabled = true;
+    if (plateError) plateError.hidden = true;
+    plateSetView("working");
+
+    var form = new FormData();
+    form.append("file", plateState.file);
+    form.append("min_confidence", plateMinConfidence ? plateMinConfidence.value : "0.8");
+    form.append("det_confidence", plateDetConfidence ? plateDetConfidence.value : "0.25");
+
+    fetch(plateBase() + "/api/v1/recognize", { method: "POST", body: form })
+      .then(function (res) {
+        return parseResponse(res).then(function (data) { return { ok: res.ok, data: data }; });
+      })
+      .then(function (r) {
+        if (seq !== plateState.seq) return;
+        if (!r.ok) throw new Error(r.data.detail || ("HTTP " + r.status));
+        plateState.result = r.data;
+        renderPlateResult(r.data);
+      })
+      .catch(function (err) {
+        if (seq !== plateState.seq) return;
+        if (plateErrorText) plateErrorText.textContent = err.message || "The License Plate API did not respond.";
+        plateSetView("error");
+      })
+      .finally(function () {
+        if (seq !== plateState.seq) return;
+        plateState.loading = false;
+        if (plateRunBtn) plateRunBtn.disabled = false;
+      });
+  }
+
+  function openPlateView() {
+    if (!plateView) return;
+    closeSidebar();
+    hideNmapView();
+    hidePoliceView();
+    plateView.hidden = false;
+    hero.hidden = true;
+    panelShell.hidden = true;
+    stripEl.hidden = true;
+    exportBtn.disabled = true;
+    contextValue.textContent = "License Plate · Image recognition";
+    contextValue.classList.remove("idle");
+    document.getElementById("content").scrollTo({ top: 0, behavior: "smooth" });
+    refreshPlateStatus();
+  }
+
+  function hidePlateView() {
+    if (plateView) plateView.hidden = true;
+  }
+
+  function closePlateView() {
+    if (!plateView || plateView.hidden) return;
+    plateView.hidden = true;
+    hero.hidden = false;
+    if (currentReport) {
+      hero.classList.add("compact");
+      panelShell.hidden = false;
+      exportBtn.disabled = false;
+      var name = reportTargetName(currentReport);
+      contextValue.textContent = name + (currentReport.target_type ? " · " + currentReport.target_type : "");
+      contextValue.classList.remove("idle");
+    } else {
+      hero.classList.remove("compact");
+      panelShell.hidden = true;
+      contextValue.textContent = "Enter an email, username or number to begin";
+      contextValue.classList.add("idle");
+    }
+  }
+
+  (function initPlateEvents() {
+    if (plateBackBtn) plateBackBtn.addEventListener("click", closePlateView);
+    if (plateRefreshBtn) plateRefreshBtn.addEventListener("click", refreshPlateStatus);
+    if (plateNewBtn) plateNewBtn.addEventListener("click", plateReset);
+    if (plateRunBtn) plateRunBtn.addEventListener("click", runPlateRecognition);
+    if (plateDrop) {
+      plateDrop.addEventListener("click", function () { if (plateFileInput) plateFileInput.click(); });
+      ["dragenter", "dragover"].forEach(function (type) {
+        plateDrop.addEventListener(type, function (e) { e.preventDefault(); plateDrop.classList.add("drag"); });
+      });
+      ["dragleave", "drop"].forEach(function (type) {
+        plateDrop.addEventListener(type, function (e) { e.preventDefault(); plateDrop.classList.remove("drag"); });
+      });
+      plateDrop.addEventListener("drop", function (e) {
+        var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        setPlateFile(file);
+      });
+    }
+    if (plateFileInput) {
+      plateFileInput.addEventListener("change", function () {
+        var file = plateFileInput.files && plateFileInput.files[0];
+        setPlateFile(file);
+      });
+    }
+    function bindSlider(inputEl, labelEl) {
+      if (!inputEl) return;
+      inputEl.addEventListener("input", function () {
+        if (labelEl) labelEl.textContent = Number(inputEl.value).toFixed(2);
+      });
+    }
+    bindSlider(plateMinConfidence, plateMinConfidenceValue);
+    bindSlider(plateDetConfidence, plateDetConfidenceValue);
+    if (plateCopyBtn) {
+      plateCopyBtn.addEventListener("click", function () {
+        if (!plateState.result) return;
+        var values = (plateState.result.accepted_plates || []).concat(
+          (plateState.result.leads || []).map(function (l) { return l.plate; })
+        ).filter(Boolean);
+        nmapCopyText(values.join(", ") || "No plate readings", "Readings");
+      });
+    }
+    if (plateExportBtn) {
+      plateExportBtn.addEventListener("click", function () {
+        if (!plateState.result) return;
+        downloadText("license-plate-" + Date.now() + ".json", JSON.stringify(plateState.result, null, 2), "application/json");
+      });
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !plateView || plateView.hidden) return;
+      closePlateView();
+    });
+  })();
+
+  /* ============================================================
      Face Lookup + Location lookup (image tools)
      ============================================================ */
   var facePollTimer = null;
 
-  function subApiBase(el) {
-    var base = el && el.value ? el.value.trim() : "";
-    return base.replace(/\/+$/, "");
+  function subApiBase(kind) {
+    return SERVICE_BASES[kind] || "";
   }
 
   function setSubState(dotEl, textEl, online, message) {
@@ -2394,7 +4300,7 @@
 
   function refreshSubApi(kind) {
     var isFace = kind === "face";
-    var base = isFace ? subApiBase(faceApiBase) : subApiBase(locationApiBase);
+    var base = subApiBase(isFace ? "face" : "location");
     var dotEl = isFace ? faceDot : locationDot;
     var textEl = isFace ? faceStateText : locationStateText;
     if (!base) { setSubState(dotEl, textEl, false, "API unavailable"); return; }
@@ -2499,7 +4405,7 @@
   }
 
   function policeGet(path) {
-    var base = subApiBase(policeApiBase);
+    var base = subApiBase("police");
     if (!base) return Promise.reject(new Error("Set the Police API endpoint first"));
     return fetch(base + path).then(function (res) {
       return res.text().then(function (text) {
@@ -2571,7 +4477,7 @@
   }
 
   function refreshPoliceStatus() {
-    var base = subApiBase(policeApiBase);
+    var base = subApiBase("police");
     if (!base) {
       setSubState(policeDot, policeStateText, false, "API unavailable");
       return Promise.resolve(false);
@@ -2598,6 +4504,7 @@
   function openPoliceView() {
     if (!policeView) return;
     closeSidebar();
+    hideNmapView();
     policeView.hidden = false;
     hero.hidden = true;
     panelShell.hidden = true;
@@ -3693,6 +5600,7 @@
         return;
       }
       if (policeView && !policeView.hidden) closePoliceView();
+      if (nmapView && !nmapView.hidden) closeNmapView();
     });
   })();
 
@@ -4069,7 +5977,7 @@
 
   function runFaceLookup(file) {
     if (!file) return;
-    var base = subApiBase(faceApiBase);
+    var base = subApiBase("face");
     if (!base) { showOrbisToast("Set the Face API endpoint first"); return; }
     var consentText = "I confirm I have appropriate consent to process this image for a lawful visual-similarity search.";
     if (!window.confirm(consentText)) {
@@ -4127,7 +6035,7 @@
 
   function runLocationLookup(file) {
     if (!file) return;
-    var base = subApiBase(locationApiBase);
+    var base = subApiBase("location");
     if (!base) { showOrbisToast("Set the Location API endpoint first"); return; }
 
     beginToolRun("Location lookup", "Analysing image…");
@@ -4541,6 +6449,8 @@
 
   function renderAll(report, target, type) {
     hidePoliceView();
+    hideNmapView();
+    hidePlateView();
     currentReport = report;
     var summary = report.summary || {};
     var findings = report.findings || [];
@@ -4583,6 +6493,8 @@
      ============================================================ */
   function showSkeleton() {
     hidePoliceView();
+    hideNmapView();
+    hidePlateView();
     panelShell.hidden = false;
     resultStats.innerHTML = "";
     var stats = document.createElement("div");
@@ -4715,7 +6627,9 @@
   });
 
   document.getElementById("newInvestigationBtn").addEventListener("click", function () {
+    hideNmapView();
     hidePoliceView();
+    hidePlateView();
     input.value = "";
     typeEl.value = "auto";
     currentScanId = null;
@@ -4873,16 +6787,21 @@
      ============================================================ */
   apiKey();
   renderSaved();
+  renderTools([]);
   refreshEngines();
   refreshNotebookStatus();
   refreshSubApi("face");
   refreshSubApi("location");
   refreshPoliceStatus();
+  refreshNmapApi();
+  refreshPlateStatus();
   setInterval(refreshEngines, 120000);
   setInterval(function () {
     refreshSubApi("face");
     refreshSubApi("location");
     refreshPoliceStatus();
+    refreshNmapApi();
+    refreshPlateStatus();
   }, 120000);
 })();
 </script>
