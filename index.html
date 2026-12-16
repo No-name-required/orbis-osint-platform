@@ -1979,6 +1979,113 @@
     .plate-view { padding: 14px 12px 44px; }
     .plate-kpi dd { font-size: 19px; }
   }
+
+  /* ---------------- Discord ---------------- */
+  .discord-view {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 26px 24px 72px;
+    animation: rise 380ms var(--ease) both;
+  }
+  .discord-input-wrap { position: relative; }
+  .discord-input-wrap > svg {
+    position: absolute; left: 12px; top: 50%;
+    width: 16px; height: 16px; transform: translateY(-50%);
+    stroke: var(--faint); fill: none; stroke-width: 1.6;
+    stroke-linecap: round; stroke-linejoin: round; pointer-events: none;
+  }
+  .discord-input {
+    width: 100%;
+    padding: 11px 12px 11px 36px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--panel-2);
+    font-family: var(--font-mono); font-size: 12.5px; color: var(--text);
+    outline: none;
+    transition: border-color var(--fast), box-shadow var(--fast);
+  }
+  .discord-input::placeholder { color: var(--faint); font-family: var(--font-sans); }
+  .discord-input:focus { border-color: var(--border-strong); box-shadow: 0 0 0 3px var(--ring); }
+  .discord-manual-label {
+    display: block; margin: 12px 0 6px;
+    font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint);
+  }
+  .discord-guilds { display: grid; gap: 7px; max-height: 220px; overflow: auto; }
+  .discord-guild {
+    display: flex; align-items: flex-start; gap: 9px;
+    padding: 9px 10px;
+    border: 1px solid var(--border); border-radius: 9px;
+    background: var(--panel-2); cursor: pointer;
+    transition: border-color var(--fast);
+  }
+  .discord-guild:hover { border-color: var(--border-strong); }
+  .discord-guild input { margin: 2px 0 0; flex: none; accent-color: var(--text-dim); }
+  .discord-guild-name { display: block; font-size: 12px; font-weight: 500; color: var(--text-dim); word-break: break-word; }
+  .discord-guild-id { display: block; margin-top: 2px; font-family: var(--font-mono); font-size: 10px; color: var(--faint); word-break: break-all; }
+  .discord-guild-empty {
+    padding: 12px; border: 1px dashed var(--border); border-radius: 9px;
+    font-size: 11px; color: var(--faint); text-align: center; line-height: 1.5;
+  }
+
+  .discord-profile {
+    border: 1px solid var(--border); border-radius: var(--r-lg);
+    background: var(--panel); padding: 16px; margin-bottom: 12px;
+    animation: rise 320ms var(--ease) both;
+  }
+  .discord-profile-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .discord-avatar {
+    width: 66px; height: 66px; flex: none; overflow: hidden;
+    display: grid; place-items: center;
+    border: 1px solid var(--border); border-radius: 50%;
+    background: var(--panel-2);
+  }
+  .discord-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .discord-avatar span { font-size: 22px; font-weight: 600; color: var(--text-dim); }
+  .discord-profile-main { flex: 1; min-width: 0; }
+  .discord-profile-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+  .discord-profile-handle { margin-top: 3px; font-size: 12px; color: var(--muted); word-break: break-word; }
+  .discord-profile-id { margin-top: 4px; font-family: var(--font-mono); font-size: 10.5px; color: var(--faint); word-break: break-all; }
+  .discord-profile-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px;
+    margin-top: 14px; border: 1px solid var(--border-soft); border-radius: 10px;
+    background: var(--border-soft); overflow: hidden;
+  }
+  .discord-fact { background: var(--panel); padding: 10px 12px; min-width: 0; }
+  .discord-fact dt { margin-bottom: 4px; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+  .discord-fact dd { margin: 0; font-size: 11.5px; color: var(--text-dim); word-break: break-word; line-height: 1.45; }
+  .discord-fact dd a { color: var(--text-dim); text-decoration: underline; text-underline-offset: 2px; }
+
+  .discord-members { display: grid; gap: 9px; }
+  .discord-member {
+    border: 1px solid var(--border); border-radius: 12px;
+    background: var(--panel); padding: 13px 15px;
+    animation: rise 300ms var(--ease) both;
+  }
+  .discord-member-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .discord-member-icon {
+    width: 32px; height: 32px; flex: none; display: grid; place-items: center;
+    border: 1px solid var(--border); border-radius: 9px; background: var(--panel-2);
+  }
+  .discord-member-icon svg { width: 16px; height: 16px; stroke: var(--text-dim); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .discord-member-main { flex: 1; min-width: 0; }
+  .discord-member-name { font-size: 13px; font-weight: 600; word-break: break-word; }
+  .discord-member-id { margin-top: 2px; font-family: var(--font-mono); font-size: 10px; color: var(--faint); word-break: break-all; }
+  .discord-member-detail { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--border-soft); font-size: 11px; color: var(--muted); line-height: 1.55; }
+  .discord-member-detail code { font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); }
+  .discord-member .plate-badge.member { color: #22c55e; border-color: rgba(34,197,94,0.3); }
+  .discord-member .plate-badge.not-member { color: #d97706; border-color: rgba(217,119,6,0.3); }
+  .discord-member .plate-badge.unknown-guild,
+  .discord-member .plate-badge.forbidden,
+  .discord-member .plate-badge.error,
+  .discord-member .plate-badge.rate-limited { color: #ef4444; border-color: rgba(239,68,68,0.3); }
+
+  @media (max-width: 640px) {
+    .discord-view { padding: 18px 14px 56px; }
+    .discord-profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 380px) {
+    .discord-view { padding: 14px 12px 44px; }
+    .discord-profile-grid { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -2051,7 +2158,7 @@
       <section class="side-section">
         <div class="side-label">
           <span>Tools</span>
-          <span class="side-count" id="toolCount">6</span>
+          <span class="side-count" id="toolCount">7</span>
         </div>
 
         <div class="tool-group">
@@ -2106,6 +2213,15 @@
             <span id="plateStateText">Checking API…</span>
           </div>
           <ul id="plateToolList" class="tool-sublist"></ul>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-group-label">Discord</div>
+          <div class="api-state tool-api-state">
+            <span class="state-dot" id="discordDot"></span>
+            <span id="discordStateText">Checking API…</span>
+          </div>
+          <ul id="discordToolList" class="tool-sublist"></ul>
         </div>
 
         <input id="faceFileInput" type="file" accept="image/*" hidden>
@@ -2606,6 +2722,102 @@
           </div>
         </div>
       </section>
+
+      <section class="discord-view" id="discordView" hidden aria-label="Discord lookup">
+        <div class="plate-head">
+          <div class="plate-head-top">
+            <button class="icon-btn" id="discordBackBtn" aria-label="Back to investigation" title="Back to investigation">
+              <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            </button>
+            <span class="plate-eyebrow">Community intelligence · Discord</span>
+            <span class="plate-engine-pill"><span class="state-dot" id="discordEngineDot"></span><span id="discordEngineText">Checking bot…</span></span>
+          </div>
+          <div class="plate-title-row">
+            <div>
+              <h2 class="plate-title">Discord lookup</h2>
+              <p class="plate-sub">Resolve a Discord user ID to a live public profile and check membership in guilds the local bot can see. User IDs are numeric snowflakes; no token is ever sent to this page.</p>
+            </div>
+            <div class="plate-head-actions">
+              <span class="plate-updated" id="discordUpdated">—</span>
+              <button class="ghost-btn" id="discordRefreshBtn" title="Refresh Discord API status">
+                <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
+                <span>Refresh</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="plate-layout">
+          <div class="plate-builder">
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <div class="plate-card-title">User ID</div>
+                <span class="plate-chip" id="discordBotChip">Bot —</span>
+              </div>
+              <div class="discord-input-wrap">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                <input id="discordUserId" class="discord-input" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Numeric Discord user ID" aria-label="Discord user ID">
+              </div>
+              <div class="plate-sample-row">
+                <span class="plate-sample-label">Try a known account</span>
+                <div class="plate-samples" id="discordSamples"></div>
+              </div>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <div class="plate-card-title">Guild membership checks</div>
+                <span class="plate-chip" id="discordGuildChip">Loading…</span>
+              </div>
+              <div class="discord-guilds" id="discordGuildList">
+                <div class="discord-guild-empty">Loading guilds visible to the bot…</div>
+              </div>
+              <label class="discord-manual-label" for="discordGuildManual">Additional guild IDs (optional)</label>
+              <input id="discordGuildManual" class="discord-input" style="padding-left:12px" type="text" autocomplete="off" spellcheck="false" placeholder="Comma-separated guild IDs" aria-label="Additional guild IDs">
+              <p class="plate-hint"><strong>Bot visibility only.</strong> Forbidden or unknown guilds are reported as such and are never proof of non-membership.</p>
+            </div>
+
+            <div class="plate-card">
+              <button class="nmap-primary plate-run" id="discordRunBtn" type="button">
+                <svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+                <span>Look up user</span>
+              </button>
+              <p class="plate-hint"><strong>Live Discord API.</strong> The bot token stays on the local API at <code>127.0.0.1:8006</code>; only public lookups are shown here.</p>
+            </div>
+          </div>
+
+          <div class="plate-results" id="discordResults">
+            <div class="plate-empty" id="discordEmpty">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.5a3.5 3.5 0 0 1 0 6.8M17.5 14.2a6 6 0 0 1 4 5.8"/></svg>
+              <h3>No Discord user looked up yet</h3>
+              <p>Enter a numeric Discord user ID to resolve the live profile and optionally check membership in the selected guilds.</p>
+            </div>
+            <div class="plate-working" id="discordWorking" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
+              <h3>Looking up Discord user…</h3>
+              <p>Fetching the live public profile and checking guild membership through the local bot API.</p>
+            </div>
+            <div class="plate-error" id="discordError" hidden>
+              <h3>Discord lookup could not run</h3>
+              <p id="discordErrorText"></p>
+            </div>
+            <div id="discordOutput" hidden>
+              <div class="discord-profile" id="discordProfile"></div>
+              <div class="plate-notice" id="discordNotice">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                <div id="discordNoticeText"></div>
+              </div>
+              <div class="discord-members" id="discordMembers"></div>
+              <div class="plate-result-actions">
+                <button class="ghost-btn" id="discordNewBtn" type="button">New lookup</button>
+                <button class="ghost-btn" id="discordCopyBtn" type="button">Copy JSON</button>
+                <button class="ghost-btn" id="discordExportBtn" type="button">Export JSON</button>
+              </div>
+              <div class="plate-result-meta" id="discordResultMeta"></div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 </div>
@@ -2650,7 +2862,8 @@
     location: "http://127.0.0.1:8000",
     police: "http://127.0.0.1:8003",
     nmap: "http://127.0.0.1:8004",
-    plate: "http://127.0.0.1:8005"
+    plate: "http://127.0.0.1:8005",
+    discord: "http://127.0.0.1:8006"
   };
 
   function apiBase() {
@@ -2983,6 +3196,48 @@
     seq: 0
   };
 
+  var discordToolList = document.getElementById("discordToolList");
+  var discordDot = document.getElementById("discordDot");
+  var discordStateText = document.getElementById("discordStateText");
+  var discordView = document.getElementById("discordView");
+  var discordEngineDot = document.getElementById("discordEngineDot");
+  var discordEngineText = document.getElementById("discordEngineText");
+  var discordUpdated = document.getElementById("discordUpdated");
+  var discordRefreshBtn = document.getElementById("discordRefreshBtn");
+  var discordBackBtn = document.getElementById("discordBackBtn");
+  var discordUserId = document.getElementById("discordUserId");
+  var discordBotChip = document.getElementById("discordBotChip");
+  var discordSamples = document.getElementById("discordSamples");
+  var discordGuildChip = document.getElementById("discordGuildChip");
+  var discordGuildList = document.getElementById("discordGuildList");
+  var discordGuildManual = document.getElementById("discordGuildManual");
+  var discordRunBtn = document.getElementById("discordRunBtn");
+  var discordEmpty = document.getElementById("discordEmpty");
+  var discordWorking = document.getElementById("discordWorking");
+  var discordError = document.getElementById("discordError");
+  var discordErrorText = document.getElementById("discordErrorText");
+  var discordOutput = document.getElementById("discordOutput");
+  var discordProfile = document.getElementById("discordProfile");
+  var discordNotice = document.getElementById("discordNotice");
+  var discordNoticeText = document.getElementById("discordNoticeText");
+  var discordMembers = document.getElementById("discordMembers");
+  var discordNewBtn = document.getElementById("discordNewBtn");
+  var discordCopyBtn = document.getElementById("discordCopyBtn");
+  var discordExportBtn = document.getElementById("discordExportBtn");
+  var discordResultMeta = document.getElementById("discordResultMeta");
+
+  var discordState = {
+    result: null,
+    loading: false,
+    guilds: [],
+    bot: null,
+    samplesLoaded: false,
+    guildsLoaded: false,
+    selectedGuilds: {},
+    seq: 0,
+    healthTimer: null
+  };
+
   var sidebar = document.getElementById("sidebar");
   var scrim = document.getElementById("scrim");
   var heroHints = document.getElementById("heroHints");
@@ -3099,16 +3354,18 @@
     if (policeToolList) policeToolList.innerHTML = "";
     if (nmapToolList) nmapToolList.innerHTML = "";
     if (plateToolList) plateToolList.innerHTML = "";
+    if (discordToolList) discordToolList.innerHTML = "";
     /* Sidebar shows only the primary tools — engine names are not listed here.
        Engine detail stays available in the results panel engine strip. */
-    toolCount.textContent = "6";
+    toolCount.textContent = "7";
     var staticItems = [
       { name: "Email, Username, Phone lookup", tool: "email", list: lookupToolList },
       { name: "Face Lookup", tool: "facial", list: faceToolList },
       { name: "Location lookup", tool: "location", list: locationToolList },
       { name: "Police Lookup", tool: "police", list: policeToolList },
       { name: "Nmap", tool: "nmap", list: nmapToolList },
-      { name: "License Plate", tool: "plate", list: plateToolList }
+      { name: "License Plate", tool: "plate", list: plateToolList },
+      { name: "Discord", tool: "discord", list: discordToolList }
     ];
     staticItems.forEach(function (item) {
       if (!item.list) return;
@@ -3159,9 +3416,14 @@
       openPlateView();
       return;
     }
+    if (tool === "discord") {
+      openDiscordView();
+      return;
+    }
     closeNmapView();
     closePoliceView();
     closePlateView();
+    closeDiscordView();
     var value = input.value.trim();
     if (!value) {
       showOrbisToast("Enter email, username or number");
@@ -3319,6 +3581,8 @@
   NMAP_PORT_LABELS[8002] = "Face API server";
   NMAP_PORT_LABELS[8003] = "Police API server";
   NMAP_PORT_LABELS[8004] = "This Nmap API";
+  NMAP_PORT_LABELS[8005] = "License Plate API server";
+  NMAP_PORT_LABELS[8006] = "Discord API server";
 
   function nmapPortLabel(port) {
     return NMAP_PORT_LABELS[port] || "";
@@ -3442,6 +3706,8 @@
       policeView.hidden = true;
       if (policeProfile) policeProfile.classList.remove("open");
     }
+    hidePlateView();
+    hideDiscordView();
     nmapView.hidden = false;
     hero.hidden = true;
     panelShell.hidden = true;
@@ -4197,6 +4463,7 @@
     closeSidebar();
     hideNmapView();
     hidePoliceView();
+    hideDiscordView();
     plateView.hidden = false;
     hero.hidden = true;
     panelShell.hidden = true;
@@ -4281,6 +4548,495 @@
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape" || !plateView || plateView.hidden) return;
       closePlateView();
+    });
+  })();
+
+  /* ============================================================
+     Discord lookup
+     ============================================================ */
+  function discordBase() {
+    return SERVICE_BASES.discord;
+  }
+
+  function discordEl(tag, className, text) {
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  function setDiscordStatus(online, message) {
+    if (discordDot) discordDot.className = "state-dot " + (online ? "online" : "offline");
+    if (discordStateText) discordStateText.textContent = message;
+    if (discordEngineDot) discordEngineDot.className = "state-dot " + (online ? "online" : "offline");
+    if (discordEngineText) discordEngineText.textContent = message;
+  }
+
+  function refreshDiscordStatus() {
+    if (discordState.healthTimer) {
+      clearTimeout(discordState.healthTimer);
+      discordState.healthTimer = null;
+    }
+    fetch(discordBase() + "/api/health")
+      .then(function (res) {
+        return parseResponse(res).then(function (data) { return { ok: res.ok, data: data }; });
+      })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.data.detail || ("HTTP " + r.status));
+        var d = r.data || {};
+        var token = d.token || {};
+        discordState.bot = d.bot || null;
+        if (!token.configured) {
+          setDiscordStatus(false, "API online · token missing");
+          if (discordBotChip) discordBotChip.textContent = "Bot unavailable";
+          return;
+        }
+        if (token.valid === true && d.bot) {
+          setDiscordStatus(true, "API connected · @" + d.bot.username);
+          if (discordBotChip) discordBotChip.textContent = "@" + d.bot.username;
+          if (discordUpdated) discordUpdated.textContent = "Updated " + new Date().toLocaleDateString();
+          loadDiscordSamples();
+          loadDiscordGuilds();
+          return;
+        }
+        if (token.checked === false || token.valid === null) {
+          setDiscordStatus(true, "API connected · checking bot");
+          discordState.healthTimer = setTimeout(function () {
+            discordState.healthTimer = null;
+            refreshDiscordStatus();
+          }, 1800);
+          return;
+        }
+        setDiscordStatus(false, "Token invalid or unavailable");
+        if (discordBotChip) discordBotChip.textContent = "Bot unavailable";
+      })
+      .catch(function () {
+        setDiscordStatus(false, "API unavailable");
+        if (discordBotChip) discordBotChip.textContent = "Bot unavailable";
+        if (discordGuildChip) discordGuildChip.textContent = "Offline";
+      });
+  }
+
+  function loadDiscordSamples() {
+    if (discordState.samplesLoaded || !discordSamples) return;
+    fetch(discordBase() + "/api/v1/samples")
+      .then(function (res) { return res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status)); })
+      .then(function (data) {
+        var samples = data.samples || [];
+        if (!samples.length) return;
+        discordState.samplesLoaded = true;
+        discordSamples.innerHTML = "";
+        samples.forEach(function (sample) {
+          var btn = discordEl("button", "plate-sample", sample.name || sample.id);
+          btn.type = "button";
+          btn.title = "Use user ID " + sample.id;
+          btn.addEventListener("click", function () {
+            if (discordUserId) {
+              discordUserId.value = sample.id;
+              discordUserId.focus();
+            }
+          });
+          discordSamples.appendChild(btn);
+        });
+      })
+      .catch(function () {});
+  }
+
+  function loadDiscordGuilds(force) {
+    if (!discordGuildList || discordState.guildsLoading) return;
+    discordState.guildsLoading = true;
+    if (!discordState.guilds.length && discordGuildChip && !force) discordGuildChip.textContent = "Loading…";
+    fetch(discordBase() + "/api/v1/guilds" + (force ? "?refresh=true" : ""))
+      .then(function (res) {
+        return parseResponse(res).then(function (data) { return { ok: res.ok, data: data }; });
+      })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.data.detail || ("HTTP " + r.status));
+        discordState.guilds = r.data.guilds || [];
+        discordState.guildsLoaded = true;
+        renderDiscordGuilds();
+      })
+      .catch(function (err) {
+        if (discordGuildList) {
+          discordGuildList.innerHTML = "";
+          discordGuildList.appendChild(discordEl("div", "discord-guild-empty", "Could not load bot guilds: " + (err.message || "API unavailable")));
+        }
+        if (discordGuildChip) discordGuildChip.textContent = "Unavailable";
+      })
+      .finally(function () {
+        discordState.guildsLoading = false;
+      });
+  }
+
+  function updateDiscordGuildChip() {
+    if (!discordGuildChip) return;
+    var total = discordState.guilds.length;
+    if (!total) {
+      discordGuildChip.textContent = "No bot guilds";
+      return;
+    }
+    var selected = 0;
+    if (discordGuildList) {
+      Array.prototype.forEach.call(discordGuildList.querySelectorAll('input[data-guild-id]'), function (cb) {
+        if (cb.checked) selected++;
+      });
+    }
+    discordGuildChip.textContent = selected + "/" + total + " selected";
+  }
+
+  function renderDiscordGuilds() {
+    if (!discordGuildList) return;
+    Array.prototype.forEach.call(discordGuildList.querySelectorAll('input[data-guild-id]'), function (cb) {
+      discordState.selectedGuilds[cb.getAttribute("data-guild-id")] = cb.checked;
+    });
+    discordGuildList.innerHTML = "";
+    if (!discordState.guilds.length) {
+      discordGuildList.appendChild(discordEl("div", "discord-guild-empty", "The bot is not in any guilds it can list. Add guild IDs manually below to test visibility."));
+      updateDiscordGuildChip();
+      return;
+    }
+    discordState.guilds.forEach(function (guild) {
+      var label = discordEl("label", "discord-guild");
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.setAttribute("data-guild-id", guild.id);
+      cb.checked = discordState.selectedGuilds[guild.id] !== false;
+      cb.addEventListener("change", function () {
+        discordState.selectedGuilds[guild.id] = cb.checked;
+        updateDiscordGuildChip();
+      });
+      var main = document.createElement("span");
+      main.appendChild(discordEl("span", "discord-guild-name", guild.name || guild.id));
+      main.appendChild(discordEl("span", "discord-guild-id", guild.id));
+      label.appendChild(cb);
+      label.appendChild(main);
+      discordGuildList.appendChild(label);
+    });
+    updateDiscordGuildChip();
+  }
+
+  function discordSelectedGuildIds() {
+    var ids = [];
+    if (discordGuildList) {
+      Array.prototype.forEach.call(discordGuildList.querySelectorAll('input[data-guild-id]'), function (cb) {
+        if (cb.checked) ids.push(cb.getAttribute("data-guild-id"));
+      });
+    }
+    var invalid = [];
+    if (discordGuildManual) {
+      String(discordGuildManual.value || "").split(/[\s,]+/).forEach(function (raw) {
+        var token = raw.trim();
+        if (!token) return;
+        if (/^\d{5,}$/.test(token)) ids.push(token);
+        else invalid.push(token);
+      });
+    }
+    var seen = {};
+    return {
+      ids: ids.filter(function (id) {
+        if (seen[id]) return false;
+        seen[id] = true;
+        return true;
+      }),
+      invalid: invalid
+    };
+  }
+
+  function discordSetView(view) {
+    if (discordEmpty) discordEmpty.hidden = view !== "empty";
+    if (discordWorking) discordWorking.hidden = view !== "working";
+    if (discordError) discordError.hidden = view !== "error";
+    if (discordOutput) discordOutput.hidden = view !== "output";
+  }
+
+  function discordShowError(message) {
+    if (discordErrorText) discordErrorText.textContent = message || "The Discord API did not respond.";
+    discordSetView("error");
+  }
+
+  function discordReset() {
+    discordState.seq++;
+    discordState.result = null;
+    discordState.loading = false;
+    if (discordUserId) discordUserId.value = "";
+    if (discordGuildManual) discordGuildManual.value = "";
+    if (discordRunBtn) discordRunBtn.disabled = false;
+    if (discordProfile) discordProfile.innerHTML = "";
+    if (discordMembers) discordMembers.innerHTML = "";
+    if (discordResultMeta) discordResultMeta.textContent = "";
+    if (discordErrorText) discordErrorText.textContent = "";
+    discordSetView("empty");
+    if (discordUserId) discordUserId.focus();
+  }
+
+  function formatDiscordDate(value) {
+    if (!value) return "—";
+    var date = new Date(value);
+    if (isNaN(date.getTime())) return String(value);
+    return date.toLocaleString(undefined, { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+
+  function discordFact(label, value, href) {
+    var wrap = document.createElement("div");
+    wrap.className = "discord-fact";
+    var dt = document.createElement("dt");
+    dt.textContent = label;
+    var dd = document.createElement("dd");
+    if (href) {
+      var a = document.createElement("a");
+      a.href = href;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = value || href;
+      dd.appendChild(a);
+    } else {
+      dd.textContent = value === undefined || value === null || value === "" ? "—" : String(value);
+    }
+    wrap.appendChild(dt);
+    wrap.appendChild(dd);
+    return wrap;
+  }
+
+  function renderDiscordProfile(user) {
+    if (!discordProfile) return;
+    discordProfile.innerHTML = "";
+    var top = discordEl("div", "discord-profile-top");
+    var avatar = discordEl("div", "discord-avatar");
+    if (user.avatar_url) {
+      var img = document.createElement("img");
+      img.src = user.avatar_url;
+      img.alt = "";
+      img.loading = "lazy";
+      img.addEventListener("error", function () {
+        avatar.innerHTML = "";
+        avatar.appendChild(discordEl("span", "", String(user.display_name || user.username || "?").slice(0, 1).toUpperCase()));
+      });
+      avatar.appendChild(img);
+    } else {
+      avatar.appendChild(discordEl("span", "", String(user.display_name || user.username || "?").slice(0, 1).toUpperCase()));
+    }
+    top.appendChild(avatar);
+
+    var main = discordEl("div", "discord-profile-main");
+    var nameRow = discordEl("div", "discord-profile-name");
+    nameRow.appendChild(document.createTextNode(user.display_name || user.username || "Unknown user"));
+    if (user.bot) nameRow.appendChild(plateBadge("Bot", ""));
+    if (user.system) nameRow.appendChild(plateBadge("System", ""));
+    main.appendChild(nameRow);
+    var handle = "@" + (user.username || "unknown");
+    if (user.global_name && user.global_name !== user.username) handle += " · " + user.global_name;
+    if (user.discriminator && user.discriminator !== "0") handle += " #" + user.discriminator;
+    main.appendChild(discordEl("div", "discord-profile-handle", handle));
+    main.appendChild(discordEl("div", "discord-profile-id", "User ID " + (user.id || "—")));
+    top.appendChild(main);
+    discordProfile.appendChild(top);
+
+    var grid = document.createElement("dl");
+    grid.className = "discord-profile-grid";
+    grid.appendChild(discordFact("Username", user.username ? "@" + user.username : "—"));
+    grid.appendChild(discordFact("Global name", user.global_name || "—"));
+    grid.appendChild(discordFact("Account created", formatDiscordDate(user.created_at)));
+    grid.appendChild(discordFact("User ID", user.id || "—"));
+    grid.appendChild(discordFact("Discriminator", user.discriminator === "0" || !user.discriminator ? "New username system" : "#" + user.discriminator));
+    grid.appendChild(discordFact("Profile", user.profile_url || "—", user.profile_url));
+    discordProfile.appendChild(grid);
+  }
+
+  var DISCORD_MEMBER_STATUS = {
+    member: { label: "Member", cls: "member" },
+    not_member: { label: "Not a member", cls: "not-member" },
+    unknown_guild: { label: "Unknown guild", cls: "unknown-guild" },
+    forbidden: { label: "Forbidden to bot", cls: "forbidden" },
+    rate_limited: { label: "Rate limited", cls: "rate-limited" },
+    error: { label: "Error", cls: "error" }
+  };
+
+  function renderDiscordMemberships(memberships) {
+    if (!discordMembers) return;
+    discordMembers.innerHTML = "";
+    var byId = {};
+    discordState.guilds.forEach(function (g) { byId[g.id] = g; });
+    if (!memberships.length) {
+      discordMembers.appendChild(discordEl("div", "discord-guild-empty", "No guilds selected. The user profile was resolved without membership checks."));
+      return;
+    }
+    memberships.forEach(function (item, index) {
+      var guild = byId[item.guild_id] || null;
+      var meta = DISCORD_MEMBER_STATUS[item.status] || { label: item.status || "Unknown", cls: "error" };
+      var card = discordEl("div", "discord-member");
+      card.style.animationDelay = Math.min(index * 35, 280) + "ms";
+      var head = discordEl("div", "discord-member-head");
+      var icon = discordEl("div", "discord-member-icon");
+      icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6"/></svg>';
+      head.appendChild(icon);
+      var main = discordEl("div", "discord-member-main");
+      main.appendChild(discordEl("div", "discord-member-name", guild ? guild.name : "Guild " + item.guild_id));
+      main.appendChild(discordEl("div", "discord-member-id", item.guild_id || "—"));
+      head.appendChild(main);
+      head.appendChild(plateBadge(meta.label, meta.cls));
+      card.appendChild(head);
+
+      var bits = [];
+      if (item.detail) bits.push(item.detail);
+      if (item.status_code) bits.push("HTTP " + item.status_code);
+      if (typeof item.elapsed_ms === "number") bits.push(item.elapsed_ms + " ms");
+      if (item.joined_at) bits.push("joined " + formatDiscordDate(item.joined_at));
+      if (Array.isArray(item.roles)) bits.push(item.roles.length + " role" + (item.roles.length === 1 ? "" : "s"));
+      if (!bits.length) bits.push(item.is_member === true ? "The bot can see this user in the guild." : "No extra detail returned.");
+      var detail = discordEl("div", "discord-member-detail");
+      detail.textContent = bits.join(" · ");
+      card.appendChild(detail);
+      discordMembers.appendChild(card);
+    });
+  }
+
+  function renderDiscordResult(data) {
+    if (!data || !data.user) return;
+    renderDiscordProfile(data.user);
+    var memberships = data.memberships || [];
+    renderDiscordMemberships(memberships);
+    if (discordNoticeText) {
+      var count = memberships.length;
+      discordNoticeText.textContent = (count
+        ? "Membership checked for " + count + " guild" + (count === 1 ? "" : "s") + " visible to the bot. "
+        : "No guild membership checks were selected. ") +
+        (data.disclaimer || "Results are live Discord API data and are investigative leads.");
+    }
+    if (discordResultMeta) {
+      discordResultMeta.textContent = "user " + (data.user.id || "—") + " · " + (data.mode || "live") + " · " +
+        (data.source || "Discord REST v10") + " · " + (data.checked_at || "");
+    }
+    discordSetView("output");
+  }
+
+  function runDiscordLookup() {
+    if (discordState.loading) return;
+    var userId = discordUserId ? discordUserId.value.trim() : "";
+    if (!userId) {
+      showOrbisToast("Enter a Discord user ID");
+      if (discordUserId) discordUserId.focus();
+      return;
+    }
+    if (!/^\d{5,}$/.test(userId)) {
+      discordShowError("User ID must be a numeric Discord snowflake.");
+      return;
+    }
+    var picked = discordSelectedGuildIds();
+    if (picked.invalid.length) {
+      discordShowError("Guild IDs must be numeric snowflakes. Invalid: " + picked.invalid.join(", "));
+      return;
+    }
+
+    var seq = ++discordState.seq;
+    discordState.loading = true;
+    if (discordRunBtn) discordRunBtn.disabled = true;
+    discordSetView("working");
+
+    fetch(discordBase() + "/api/v1/lookup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_id: userId, guild_ids: picked.ids, min_interval: 5 })
+    })
+      .then(function (res) {
+        return parseResponse(res).then(function (data) { return { ok: res.ok, data: data }; });
+      })
+      .then(function (r) {
+        if (seq !== discordState.seq) return;
+        if (!r.ok) throw new Error(r.data.detail || ("HTTP " + r.status));
+        discordState.result = r.data;
+        renderDiscordResult(r.data);
+      })
+      .catch(function (err) {
+        if (seq !== discordState.seq) return;
+        discordShowError(err.message || "The Discord API did not respond.");
+      })
+      .finally(function () {
+        if (seq !== discordState.seq) return;
+        discordState.loading = false;
+        if (discordRunBtn) discordRunBtn.disabled = false;
+      });
+  }
+
+  function openDiscordView() {
+    if (!discordView) return;
+    closeSidebar();
+    hideNmapView();
+    hidePoliceView();
+    hidePlateView();
+    discordView.hidden = false;
+    hero.hidden = true;
+    panelShell.hidden = true;
+    stripEl.hidden = true;
+    exportBtn.disabled = true;
+    contextValue.textContent = "Discord · Community intelligence";
+    contextValue.classList.remove("idle");
+    document.getElementById("content").scrollTo({ top: 0, behavior: "smooth" });
+    refreshDiscordStatus();
+    loadDiscordGuilds();
+    setTimeout(function () {
+      if (discordUserId && !discordUserId.value) discordUserId.focus();
+    }, 180);
+  }
+
+  function hideDiscordView() {
+    if (discordView) discordView.hidden = true;
+  }
+
+  function closeDiscordView() {
+    if (!discordView || discordView.hidden) return;
+    discordView.hidden = true;
+    hero.hidden = false;
+    if (currentReport) {
+      hero.classList.add("compact");
+      panelShell.hidden = false;
+      exportBtn.disabled = false;
+      var name = reportTargetName(currentReport);
+      contextValue.textContent = name + (currentReport.target_type ? " · " + currentReport.target_type : "");
+      contextValue.classList.remove("idle");
+    } else {
+      hero.classList.remove("compact");
+      panelShell.hidden = true;
+      contextValue.textContent = "Enter an email, username or number to begin";
+      contextValue.classList.add("idle");
+    }
+  }
+
+  (function initDiscordEvents() {
+    if (discordBackBtn) discordBackBtn.addEventListener("click", closeDiscordView);
+    if (discordRefreshBtn) {
+      discordRefreshBtn.addEventListener("click", function () {
+        refreshDiscordStatus();
+        loadDiscordGuilds(true);
+      });
+    }
+    if (discordNewBtn) discordNewBtn.addEventListener("click", discordReset);
+    if (discordRunBtn) discordRunBtn.addEventListener("click", runDiscordLookup);
+    if (discordUserId) {
+      discordUserId.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); runDiscordLookup(); }
+      });
+    }
+    if (discordGuildManual) {
+      discordGuildManual.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); runDiscordLookup(); }
+      });
+    }
+    if (discordCopyBtn) {
+      discordCopyBtn.addEventListener("click", function () {
+        if (!discordState.result) return;
+        nmapCopyText(JSON.stringify(discordState.result, null, 2), "Discord JSON");
+      });
+    }
+    if (discordExportBtn) {
+      discordExportBtn.addEventListener("click", function () {
+        if (!discordState.result) return;
+        var uid = (discordState.result.user && discordState.result.user.id) || "lookup";
+        downloadText("discord-" + uid + ".json", JSON.stringify(discordState.result, null, 2), "application/json");
+      });
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !discordView || discordView.hidden) return;
+      closeDiscordView();
     });
   })();
 
@@ -4505,6 +5261,8 @@
     if (!policeView) return;
     closeSidebar();
     hideNmapView();
+    hidePlateView();
+    hideDiscordView();
     policeView.hidden = false;
     hero.hidden = true;
     panelShell.hidden = true;
@@ -6451,6 +7209,7 @@
     hidePoliceView();
     hideNmapView();
     hidePlateView();
+    hideDiscordView();
     currentReport = report;
     var summary = report.summary || {};
     var findings = report.findings || [];
@@ -6495,6 +7254,7 @@
     hidePoliceView();
     hideNmapView();
     hidePlateView();
+    hideDiscordView();
     panelShell.hidden = false;
     resultStats.innerHTML = "";
     var stats = document.createElement("div");
@@ -6630,6 +7390,7 @@
     hideNmapView();
     hidePoliceView();
     hidePlateView();
+    hideDiscordView();
     input.value = "";
     typeEl.value = "auto";
     currentScanId = null;
@@ -6795,6 +7556,7 @@
   refreshPoliceStatus();
   refreshNmapApi();
   refreshPlateStatus();
+  refreshDiscordStatus();
   setInterval(refreshEngines, 120000);
   setInterval(function () {
     refreshSubApi("face");
@@ -6802,6 +7564,7 @@
     refreshPoliceStatus();
     refreshNmapApi();
     refreshPlateStatus();
+    refreshDiscordStatus();
   }, 120000);
 })();
 </script>
