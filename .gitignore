@@ -1,2 +1,7 @@
 .run/
 obsidian-osint-templates/
+
+tools/
+__pycache__/
+*.pyc
+.git-upstream/
