@@ -2158,7 +2158,7 @@
       <section class="side-section">
         <div class="side-label">
           <span>Tools</span>
-          <span class="side-count" id="toolCount">7</span>
+          <span class="side-count" id="toolCount">8</span>
         </div>
 
         <div class="tool-group">
@@ -2222,6 +2222,15 @@
             <span id="discordStateText">Checking API…</span>
           </div>
           <ul id="discordToolList" class="tool-sublist"></ul>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-group-label">IP link</div>
+          <div class="api-state tool-api-state">
+            <span class="state-dot" id="iplinkDot"></span>
+            <span id="iplinkStateText">Checking API…</span>
+          </div>
+          <ul id="iplinkToolList" class="tool-sublist"></ul>
         </div>
 
         <input id="faceFileInput" type="file" accept="image/*" hidden>
@@ -2863,7 +2872,8 @@
     police: "http://127.0.0.1:8003",
     nmap: "http://127.0.0.1:8004",
     plate: "http://127.0.0.1:8005",
-    discord: "http://127.0.0.1:8006"
+    discord: "http://127.0.0.1:8006",
+    iplink: "http://127.0.0.1:8007"
   };
 
   function apiBase() {
@@ -3226,6 +3236,10 @@
   var discordExportBtn = document.getElementById("discordExportBtn");
   var discordResultMeta = document.getElementById("discordResultMeta");
 
+  var iplinkToolList = document.getElementById("iplinkToolList");
+  var iplinkDot = document.getElementById("iplinkDot");
+  var iplinkStateText = document.getElementById("iplinkStateText");
+
   var discordState = {
     result: null,
     loading: false,
@@ -3355,9 +3369,10 @@
     if (nmapToolList) nmapToolList.innerHTML = "";
     if (plateToolList) plateToolList.innerHTML = "";
     if (discordToolList) discordToolList.innerHTML = "";
+    if (iplinkToolList) iplinkToolList.innerHTML = "";
     /* Sidebar shows only the primary tools — engine names are not listed here.
        Engine detail stays available in the results panel engine strip. */
-    toolCount.textContent = "7";
+    toolCount.textContent = "8";
     var staticItems = [
       { name: "Email, Username, Phone lookup", tool: "email", list: lookupToolList },
       { name: "Face Lookup", tool: "facial", list: faceToolList },
@@ -3365,7 +3380,8 @@
       { name: "Police Lookup", tool: "police", list: policeToolList },
       { name: "Nmap", tool: "nmap", list: nmapToolList },
       { name: "License Plate", tool: "plate", list: plateToolList },
-      { name: "Discord", tool: "discord", list: discordToolList }
+      { name: "Discord", tool: "discord", list: discordToolList },
+      { name: "IP link", tool: "iplink", list: iplinkToolList }
     ];
     staticItems.forEach(function (item) {
       if (!item.list) return;
@@ -3418,6 +3434,10 @@
     }
     if (tool === "discord") {
       openDiscordView();
+      return;
+    }
+    if (tool === "iplink") {
+      openIPLinkView();
       return;
     }
     closeNmapView();
@@ -5039,6 +5059,30 @@
       closeDiscordView();
     });
   })();
+
+  /* ============================================================
+     IP link
+     ============================================================ */
+  function setIPLinkStatus(online, message) {
+    if (iplinkDot) iplinkDot.className = "state-dot " + (online ? "online" : "offline");
+    if (iplinkStateText) iplinkStateText.textContent = message;
+  }
+
+  function refreshIPLinkStatus() {
+    fetch(SERVICE_BASES.iplink + "/api/health")
+      .then(function (res) { return parseResponse(res).then(function (data) { return { ok: res.ok, data: data }; }); })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.data.detail || ("HTTP " + r.status));
+        setIPLinkStatus(true, "API connected");
+      })
+      .catch(function () {
+        setIPLinkStatus(false, "API unavailable");
+      });
+  }
+
+  function openIPLinkView() {
+    window.open(SERVICE_BASES.iplink + "/", "_blank");
+  }
 
   /* ============================================================
      Face Lookup + Location lookup (image tools)
@@ -7557,6 +7601,7 @@
   refreshNmapApi();
   refreshPlateStatus();
   refreshDiscordStatus();
+  refreshIPLinkStatus();
   setInterval(refreshEngines, 120000);
   setInterval(function () {
     refreshSubApi("face");
@@ -7565,6 +7610,7 @@
     refreshNmapApi();
     refreshPlateStatus();
     refreshDiscordStatus();
+    refreshIPLinkStatus();
   }, 120000);
 })();
 </script>
