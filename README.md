@@ -1,3 +1,233 @@
+# ORBIS OSINT Platform
+
+Local-first OSINT dashboard (`index.html`) with Email / Username / Phone lookup,
+Face Lookup, Location lookup, Police Lookup, Nmap, License Plate, Discord and a
+consent-based **Link Analytics** module built with Python Flask and SQLite.
+
+Link Analytics runs as two loopback-only services inside the same ORBIS shell:
+
+| Component | Address | Exposure |
+|---|---|---|
+| Dashboard UI (`index.html`) | `http://127.0.0.1:8765` | Private, loopback only |
+| Admin API (`app.py`) | `http://127.0.0.1:8007` | Private, never tunneled |
+| Isolated tracking service (`tracking_service.py`) | `http://127.0.0.1:8008` | The **only** service exposed, via Cloudflare Tunnel |
+| SQLite database (`..\APIS\API IP link\iplink.db`) | local file | Never exposed |
+| Runtime files (`.run/pids`, logs, `tunnel-state.json`) | local files | Never exposed |
+
+The Link Analytics UI stays inside the existing sidebar/content shell using
+hash routing (`#/link-analytics`); there is no separate frontend app or
+standalone dashboard. Existing modules are unchanged.
+
+## Requirements
+
+- Windows 10/11 with **Windows PowerShell 5.1** (scripts are PS 5.1 compatible).
+- Python 3.10+ (the `python` command on `PATH` serves the static UI).
+- A Python virtual environment for the Link Analytics backend at
+  `..\APIS\API IP link\.venv` with Flask installed.
+- `cloudflared` for public HTTPS tracking links. The scripts look for it on
+  `PATH`, in `tools\cloudflared\cloudflared.exe`, and common install locations,
+  or download the official binary when run with `-InstallCloudflared`.
+- Optional: Node.js for `node --check` on the inline UI script.
+
+## First-time setup (PowerShell)
+
+```powershell
+cd "C:\Users\localuser\Downloads\OSINT 2"
+
+# 1. Link Analytics backend virtual environment
+python -m venv "..\APIS\API IP link\.venv"
+& "..\APIS\API IP link\.venv\Scripts\python.exe" -m pip install -r "..\APIS\API IP link\requirements.txt"
+
+# 2. Check or download cloudflared into tools\cloudflared\cloudflared.exe
+& ".\tools\cloudflared\cloudflared.exe" --version
+# If missing, either let the tunnel script download it (start_platform/start_cloudflare_tunnel with -InstallCloudflared)
+# or install it with: winget install --id Cloudflare.cloudflared -e
+```
+
+The other ORBIS modules (Email, Face, Location, Police, Nmap, License Plate,
+Discord) keep their own existing backends and environment configuration.
+
+## Start and stop
+
+```powershell
+# Start UI (8765), private admin API (8007) and isolated tracking service (8008)
+.\start_platform.ps1
+
+# Start everything and immediately open a public Quick Tunnel
+.\start_platform.ps1 -WithTunnel
+
+# Or start the platform first and the tunnel separately
+.\start_tracking_service.ps1                  # isolated visitor service on 8008
+.\start_cloudflare_tunnel.ps1 -Mode quick     # add -InstallCloudflared once if needed
+
+# Stop only the tunnel (platform keeps running)
+.\stop_services.ps1 -TunnelOnly
+
+# Stop only the tracking service
+.\stop_services.ps1 -TrackingOnly
+
+# Stop tunnel, tracking service, admin API and UI (unrelated processes are left alone)
+.\stop_services.ps1
+```
+
+Open the dashboard at `http://127.0.0.1:8765/` and choose **Link Analytics** in
+the Tools sidebar (or open `http://127.0.0.1:8765/#/link-analytics`). The back
+button and browser Back/Forward stay inside the app.
+
+### PowerShell scripts
+
+| Script | Purpose | Key parameters |
+|---|---|---|
+| `start_platform.ps1` | Starts UI + admin API + tracking service | `-WithTunnel`, `-TunnelMode quick\|named`, `-PublicBaseUrl`, `-SkipTrackingService` |
+| `start_tracking_service.ps1` | Starts only the isolated tracking service | `-ApiDir`, `-Port` (or `ORBIS_TRACKING_PORT`) |
+| `start_cloudflare_tunnel.ps1` | Starts and verifies Cloudflare Tunnel targeting only `127.0.0.1:8008` | `-Mode quick\|named`, `-PublicBaseUrl`, `-TunnelToken`, `-TunnelName`, `-ConfigPath`, `-InstallCloudflared`, `-VerifyTimeoutSeconds` |
+| `stop_services.ps1` | Stops the tunnel and/or platform processes it started | `-TunnelOnly`, `-TrackingOnly` |
+| `orbis-common.ps1` | Shared helpers (paths, process checks, health, cloudflared discovery) | Dot-sourced by the other scripts |
+
+Runtime state is written to `.run/` (`ui.pid`, `admin-api.pid`,
+`tracking.pid`, `tunnel-state.json`, and service/tunnel logs).
+
+## Public tracking endpoint and Cloudflare Tunnel
+
+Shareable tracking URLs are only produced from a verified **public HTTPS**
+origin. Localhost, loopback, private, link-local and non-global addresses are
+rejected; the UI never falls back to a localhost URL and disables copy buttons
+until a valid endpoint exists.
+
+Resolution order:
+
+1. A connected Cloudflare Tunnel whose public HTTPS URL has been verified by the
+   admin API (checks the tunnel process and probes the public `/healthz`).
+2. An explicit `PUBLIC_BASE_URL` environment variable, or `-PublicBaseUrl` /
+   `ORBIS_TUNNEL_PUBLIC_URL` for named tunnels, after the same public-HTTPS
+   validation (origin only: no path, query, fragment or credentials).
+
+When no verified public endpoint exists, `POST /api/create` returns `503`
+(`public_endpoint_unavailable`) and links have `tracking_url: null`.
+
+### Quick Tunnel (no Cloudflare account)
+
+```powershell
+.\start_cloudflare_tunnel.ps1 -Mode quick
+```
+
+- `cloudflared` runs as `tunnel --no-autoupdate --url http://127.0.0.1:8008`.
+- The script waits for a `https://*.trycloudflare.com` URL, verifies the live
+  public `/healthz`, and records the URL in `.run/tunnel-state.json`.
+- Restarting a Quick Tunnel assigns a new hostname. The admin API detects the
+  new verified URL and existing links automatically switch to it. The UI
+  refreshes the endpoint and clears stale "New tracking URL" boxes.
+
+### Named Tunnel (stable hostname)
+
+Point the Cloudflare named tunnel ingress only at the tracking service:
+
+```yaml
+# %USERPROFILE%\.cloudflared\config.yml
+tunnel: <your-tunnel-name-or-id>
+credentials-file: C:\Users\<you>\.cloudflared\<tunnel-id>.json
+ingress:
+  - hostname: track.example.com
+    service: http://127.0.0.1:8008
+  - service: http_status:404
+```
+
+Then start with either a tunnel token or a name/config pair, plus the public
+origin:
+
+```powershell
+.\start_cloudflare_tunnel.ps1 -Mode named -TunnelName orbis-track `
+  -ConfigPath "$env:USERPROFILE\.cloudflared\config.yml" `
+  -PublicBaseUrl https://track.example.com
+
+# Token-based alternative
+.\start_cloudflare_tunnel.ps1 -Mode named -TunnelToken $env:CLOUDFLARE_TUNNEL_TOKEN `
+  -PublicBaseUrl https://track.example.com
+```
+
+The script rejects named configs that route to anything other than the local
+tracking service (besides `http_status:404`). Environment fallbacks:
+`CLOUDFLARE_TUNNEL_TOKEN`, `CLOUDFLARE_TUNNEL_NAME`, `CLOUDFLARE_TUNNEL_CONFIG`,
+`ORBIS_TUNNEL_PUBLIC_URL`.
+
+### Link Analytics dashboard
+
+The **Link Analytics** view in `index.html` includes:
+
+- **Public endpoint card**: tunnel status indicator, current public HTTPS URL
+  with copy button, tracking-service health, Quick/Named mode selector,
+  Start/Stop tunnel controls, last successful connection, `cloudflared` version
+  or install hint, and a clear error box.
+- **New tracking link form**: destination `http(s)` URL, optional expiry
+  (1–3650 days), and a "New tracking URL" box that is cleared when the endpoint
+  changes or the link is deleted.
+- **Links table**: destination, clicks, created, expires (with expired badge),
+  last click, copy URL, stats filter, delete. Copy is disabled when no verified
+  public URL exists.
+- **Consented analytics**: KPI cards, country/region/browser/device breakdowns,
+  link filter, recent consented clicks and **Export CSV** of consented clicks.
+
+## Security and privacy
+
+- **Service isolation**: the admin API, dashboard, SQLite database and other
+  modules stay on loopback. `app.py` and `tracking_service.py` refuse non-loopback
+  bind addresses. The tracking service only serves `/healthz`, `/robots.txt`
+  and `/t/<token>`; every admin path returns `404` there. The tunnel scripts
+  only accept the loopback tracking target and validate named-tunnel ingress.
+- **No public admin surface**: the tunnel verifies `/healthz` on the public URL;
+  admin/database paths (`/`, `/api/*`, `/index.html`, `/app.py`, `/iplink.db`)
+  are not reachable through it.
+- **Admin hardening**: strict CORS allowlist for the local UI origins (`8765`,
+  `8766`), `403` on POSTs from disallowed origins, `64 KiB` request-body limit
+  with JSON `413`, JSON `404/405/413` handlers, and security headers
+  (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `no-store`).
+- **Tracking hardening**: strict CSP (`default-src 'none'`), `Permissions-Policy`
+  disabling geolocation/camera/microphone, `X-Robots-Tag: noindex`,
+  `no-store`, HSTS on the public HTTPS edge, and per-IP GET/POST rate limiting
+  with `429` + `Retry-After`.
+- **Token handling**: new tokens are 48 lowercase hex characters (192 bits,
+  generated with `secrets.token_hex(24)`); legacy 32-hex tokens remain valid.
+  128-bit+ validation rejects malformed tokens. Logs redact `/t/<token>` and
+  `?token=<hex>` values, and the HTTP server logger is raised to WARNING to
+  avoid access-log leakage.
+- **Proxy trust**: the tracking service never blindly trusts
+  `X-Forwarded-For`. `CF-Connecting-IP` is only honored when the direct peer is
+  the local loopback proxy and the value is a globally routable IP; otherwise the
+  direct peer address is used.
+- **Consent first**: `GET /t/<token>` shows a tracking notice and records
+  nothing. No click is stored unless the visitor opts in to tracking; declining
+  redirects/serves a "not recorded" page with no write. Approximate geo
+  (coarse country/region/city) is only looked up and stored with a separate
+  geo-consent checkbox.
+- **Data minimisation**: raw IP addresses and full user-agent strings are never
+  persisted; clicks store derived browser and device class, timestamp, consent
+  flags and (opt-in) coarse geo only. Click IDs are random UUIDs.
+- **Retention and deletion**: retention days are persisted in SQLite (default
+  30, max 3650) and expired links/clicks are purged. Links can be deleted
+  individually (including their clicks) or all analytics data can be deleted;
+  retention `0` clears all data.
+- **Private logs**: service logs live under `.run/`, are git-ignored and are
+  redacted for tracking tokens. Never expose `.run/`, `.backups/` or the SQLite
+  file.
+
+Full backend configuration, endpoint reference and privacy details are in
+`..\APIS\API IP link\README.md`. Pre-change backups are kept under `.backups/`
+(git-ignored).
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| UI shows "Public endpoint unavailable" / create returns 503 | Start a tunnel (`.\start_cloudflare_tunnel.ps1`) or set a valid public `https://` `PUBLIC_BASE_URL`; confirm the tracking service is healthy on `127.0.0.1:8008`. |
+| "cloudflared was not found" | Run the tunnel script with `-InstallCloudflared` (downloads to `tools\cloudflared\cloudflared.exe`), install via winget, or set `CLOUDFLARED_PATH`. |
+| Tunnel start fails or times out | Check `.run/cloudflared.err.log` and `.run/tunnel-state.json`; verify internet/DNS access to Cloudflare; confirm `http://127.0.0.1:8008/healthz` works locally. |
+| Tracking service not healthy | Run `.\start_tracking_service.ps1`, then check `.run/tracking.err.log`; ensure port 8008 is free or set `ORBIS_TRACKING_PORT`/`-Port`. |
+| Port already in use | `stop_services.ps1` only stops processes it recognises as ORBIS services and leaves unrelated owners untouched; check the reported PID. |
+| Link copy disabled | No verified public HTTPS endpoint (tunnel stopped or `PUBLIC_BASE_URL` invalid). Start the tunnel and wait for "Connected · verified". |
+| Quick Tunnel URL changed after restart | Expected for Quick Tunnels; the admin API switches links to the new verified URL automatically. Use a Named Tunnel for a stable hostname. |
+
+---
+
 # Discord Lookup API
 
 FastAPI application with public Discord user and server lookups integrated into the existing API.

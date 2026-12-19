@@ -15,3 +15,4 @@ venv/
 obsidian-osint-templates/
 tools/
 .git-upstream/
+.backups/

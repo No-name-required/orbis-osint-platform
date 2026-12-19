@@ -2086,6 +2086,120 @@
     .discord-view { padding: 14px 12px 44px; }
     .discord-profile-grid { grid-template-columns: 1fr; }
   }
+
+  /* ---------------- Link Analytics ---------------- */
+  .la-form { display: grid; gap: 8px; }
+  .la-label {
+    display: block; margin-bottom: 6px;
+    font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint);
+  }
+  .la-input, .la-select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--panel-2);
+    font-family: var(--font-mono); font-size: 12.5px; color: var(--text);
+    outline: none;
+    transition: border-color var(--fast), box-shadow var(--fast);
+  }
+  .la-input::placeholder { color: var(--faint); font-family: var(--font-sans); }
+  .la-input:focus, .la-select:focus { border-color: var(--border-strong); box-shadow: 0 0 0 3px var(--ring); }
+  .la-select {
+    width: auto; max-width: 100%;
+    padding: 8px 10px;
+    font-family: var(--font-sans); font-size: 11.5px; color: var(--text-dim);
+    cursor: pointer;
+  }
+  .la-form .nmap-primary { margin-top: 4px; }
+  .la-created {
+    margin-top: 12px; padding: 11px 12px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--panel-2);
+    animation: rise 260ms var(--ease) both;
+  }
+  .la-created-label { margin-bottom: 5px; font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+  .la-created-url { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); word-break: break-all; line-height: 1.5; }
+  .la-created-actions { display: flex; gap: 8px; margin-top: 9px; flex-wrap: wrap; }
+  .la-inline-row { display: flex; gap: 8px; align-items: stretch; }
+  .la-inline-row .la-input { flex: 1; min-width: 0; }
+  .la-inline-row .ghost-btn { padding: 0 14px; justify-content: center; }
+  .la-danger { margin-top: 12px; color: var(--muted); }
+  .la-danger:hover { color: var(--text); border-color: var(--border-strong); }
+  .la-privacy-list { margin: 0; padding-left: 17px; display: grid; gap: 6px; font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .la-privacy-list strong { color: var(--text-dim); font-weight: 500; }
+  .la-section { margin-top: 20px; }
+  .la-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+  .la-section-title { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; }
+  .la-section-sub { margin-top: 2px; font-size: 10.5px; color: var(--faint); }
+  .la-table { min-width: 640px; }
+  .la-table td { vertical-align: middle; }
+  .la-dest { max-width: 280px; font-size: 12px; color: var(--text-dim); word-break: break-all; line-height: 1.45; }
+  .la-token { margin-top: 2px; font-family: var(--font-mono); font-size: 9.5px; color: var(--faint); word-break: break-all; }
+  .la-num { font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .la-time { font-size: 11px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .la-row-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+  .la-row-actions .ghost-btn { padding: 5px 9px; font-size: 10px; border-radius: 7px; }
+  .la-empty {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    min-height: 180px; padding: 28px 20px;
+    border: 1px dashed var(--border); border-radius: var(--r-lg);
+    background: var(--panel); text-align: center;
+  }
+  .la-empty svg { width: 30px; height: 30px; stroke: var(--faint); fill: none; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+  .la-empty h3 { margin: 0; font-size: 13px; font-weight: 600; }
+  .la-empty p { margin: 0; max-width: 430px; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+  .la-error {
+    margin-top: 12px; padding: 11px 13px;
+    border: 1px solid var(--border-strong); border-radius: 10px;
+    background: var(--panel); font-size: 11.5px; color: var(--muted); line-height: 1.5;
+  }
+  .la-badges { display: flex; gap: 4px; flex-wrap: wrap; }
+  .la-badges .plate-badge { font-size: 9px; }
+  .la-location { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+  .la-location.none { color: var(--faint); }
+
+  /* Link Analytics — public endpoint / Cloudflare Tunnel card */
+  .la-status-lines { display: grid; gap: 7px; margin-top: 10px; }
+  .la-status-line { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+  .la-status-line strong { color: var(--text-dim); font-weight: 500; }
+  .la-status-line .state-dot { flex: none; }
+  .la-mono { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); word-break: break-all; line-height: 1.5; }
+  .la-endpoint { margin-top: 10px; padding: 10px 11px; border: 1px solid var(--border); border-radius: 10px; background: var(--elevated); }
+  .la-endpoint-label { margin-bottom: 4px; font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+  .la-endpoint-row { display: flex; align-items: flex-start; gap: 8px; }
+  .la-endpoint-row .la-mono { flex: 1; min-width: 0; }
+  .la-endpoint-row .ghost-btn { flex: none; padding: 5px 9px; font-size: 10px; border-radius: 7px; }
+  .la-endpoint-meta { margin-top: 5px; font-size: 10.5px; color: var(--faint); line-height: 1.45; }
+  .la-tunnel-actions { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  .la-tunnel-actions .ghost-btn { padding: 0 12px; min-height: 34px; justify-content: center; }
+  .la-tunnel-actions .la-select { width: auto; padding: 7px 9px; font-size: 11px; }
+  .la-tunnel-info { margin-top: 10px; display: grid; gap: 5px; font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .la-tunnel-info strong { color: var(--text-dim); font-weight: 500; word-break: break-word; }
+  .la-tunnel-error { margin-top: 10px; padding: 10px 11px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--panel); font-size: 11px; color: var(--text-dim); line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+  .la-breakdowns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .la-breakdown { padding: 11px 12px; border: 1px solid var(--border); border-radius: 11px; background: var(--panel); min-width: 0; }
+  .la-breakdown-title { margin-bottom: 8px; font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+  .la-breakdown-list { display: grid; gap: 7px; }
+  .la-breakdown-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: baseline; font-size: 11px; color: var(--muted); }
+  .la-breakdown-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .la-breakdown-count { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .la-breakdown-bar { grid-column: 1 / -1; height: 3px; border-radius: 99px; background: var(--border-soft); overflow: hidden; }
+  .la-breakdown-bar span { display: block; height: 100%; border-radius: 99px; background: var(--text-dim); }
+  .la-breakdown-empty { font-size: 10.5px; color: var(--faint); line-height: 1.5; }
+  .la-expired-badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border: 1px solid rgba(217,119,6,0.3); border-radius: 99px; font-size: 9px; color: #d97706; letter-spacing: 0.04em; text-transform: uppercase; }
+  .la-created-meta { margin-top: 5px; font-size: 10.5px; color: var(--faint); line-height: 1.45; }
+  .la-analytics-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-left: auto; }
+  .la-analytics-tools .ghost-btn { padding: 0 11px; min-height: 34px; justify-content: center; }
+  @media (max-width: 900px) {
+    .la-breakdowns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .la-section-head { align-items: flex-start; }
+    .la-select { width: 100%; }
+    .la-analytics-tools { width: 100%; margin-left: 0; }
+    .la-table { min-width: 660px; }
+    .la-breakdowns { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -2225,12 +2339,12 @@
         </div>
 
         <div class="tool-group">
-          <div class="tool-group-label">IP link</div>
+          <div class="tool-group-label">Link Analytics</div>
           <div class="api-state tool-api-state">
-            <span class="state-dot" id="iplinkDot"></span>
-            <span id="iplinkStateText">Checking API…</span>
+            <span class="state-dot" id="linkAnalyticsDot"></span>
+            <span id="linkAnalyticsStateText">Checking API…</span>
           </div>
-          <ul id="iplinkToolList" class="tool-sublist"></ul>
+          <ul id="linkAnalyticsToolList" class="tool-sublist"></ul>
         </div>
 
         <input id="faceFileInput" type="file" accept="image/*" hidden>
@@ -2827,6 +2941,197 @@
           </div>
         </div>
       </section>
+
+      <!-- ============================ LINK ANALYTICS ============================ -->
+      <section class="plate-view linkanalytics-view" id="linkAnalyticsView" hidden aria-label="Link analytics">
+        <div class="plate-head">
+          <div class="plate-head-top">
+            <button class="icon-btn" id="linkAnalyticsBackBtn" aria-label="Back to investigation" title="Back to investigation">
+              <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            </button>
+            <span class="plate-eyebrow">URL intelligence · Link analytics</span>
+            <span class="plate-engine-pill"><span class="state-dot" id="linkAnalyticsEngineDot"></span><span id="linkAnalyticsEngineText">Checking API…</span></span>
+          </div>
+          <div class="plate-title-row">
+            <div>
+              <h2 class="plate-title">Link Analytics</h2>
+              <p class="plate-sub">Create unique tracking links and review consented click analytics. Visitors see a tracking notice first; approximate location is stored only with separate consent, and raw IP addresses are never persisted.</p>
+            </div>
+            <div class="plate-head-actions">
+              <span class="plate-updated" id="linkAnalyticsUpdated">—</span>
+              <button class="ghost-btn" id="linkAnalyticsRefreshBtn" title="Refresh Link Analytics data">
+                <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
+                <span>Refresh</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="plate-layout">
+          <div class="plate-builder">
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <div class="plate-card-title">Public endpoint</div>
+                <span class="plate-chip" id="linkTunnelChip">Checking…</span>
+              </div>
+              <div class="la-status-lines">
+                <div class="la-status-line">
+                  <span class="state-dot" id="linkTunnelDot"></span>
+                  <span><strong id="linkTunnelStatusText">Checking tunnel status…</strong></span>
+                </div>
+                <div class="la-status-line">
+                  <span class="state-dot" id="linkTunnelTrackingDot"></span>
+                  <span>Tracking service: <strong id="linkTunnelTrackingText">checking…</strong></span>
+                </div>
+              </div>
+              <div class="la-endpoint">
+                <div class="la-endpoint-label">Current public HTTPS endpoint</div>
+                <div class="la-endpoint-row">
+                  <div class="la-mono" id="linkTunnelPublicUrl">Not connected</div>
+                  <button class="ghost-btn" id="linkTunnelCopyBtn" type="button" disabled title="Copy public HTTPS endpoint">Copy</button>
+                </div>
+                <div class="la-endpoint-meta" id="linkTunnelEndpointMeta">No public endpoint available</div>
+              </div>
+              <div class="la-tunnel-actions">
+                <select class="la-select" id="linkTunnelMode" aria-label="Cloudflare Tunnel mode">
+                  <option value="quick">Quick Tunnel</option>
+                  <option value="named">Named tunnel</option>
+                </select>
+                <button class="ghost-btn" id="linkTunnelStartBtn" type="button">Start tunnel</button>
+                <button class="ghost-btn" id="linkTunnelStopBtn" type="button" disabled>Stop tunnel</button>
+              </div>
+              <div class="la-tunnel-info">
+                <div>Last successful connection: <strong id="linkTunnelLastSuccess">Never</strong></div>
+                <div>Exposes only the isolated tracking service at <strong id="linkTunnelTarget">127.0.0.1:8008</strong>. Dashboard, admin API and database stay private.</div>
+                <div id="linkTunnelCloudflared">cloudflared: checking…</div>
+              </div>
+              <div class="la-tunnel-error" id="linkTunnelError" hidden><span id="linkTunnelErrorText"></span></div>
+              <p class="plate-hint">Public links are generated only from a verified HTTPS endpoint. A Quick Tunnel gets a new <span class="la-mono">trycloudflare.com</span> URL when restarted; ORBIS picks it up automatically.</p>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <div class="plate-card-title">New tracking link</div>
+                <span class="plate-chip" id="linkAnalyticsCountChip">—</span>
+              </div>
+              <form class="la-form" id="linkAnalyticsCreateForm" autocomplete="off">
+                <div>
+                  <label class="la-label" for="linkAnalyticsDestination">Destination URL</label>
+                  <input class="la-input" id="linkAnalyticsDestination" type="url" inputmode="url" spellcheck="false" placeholder="https://example.com/page" required>
+                </div>
+                <div>
+                  <label class="la-label" for="linkAnalyticsExpiresDays">Expires after (days) · optional</label>
+                  <input class="la-input" id="linkAnalyticsExpiresDays" type="number" min="1" max="3650" step="1" inputmode="numeric" placeholder="Leave empty to never expire">
+                </div>
+                <button class="nmap-primary plate-run" id="linkAnalyticsCreateBtn" type="submit">
+                  <svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+                  <span>Create link</span>
+                </button>
+              </form>
+              <div class="la-created" id="linkAnalyticsCreated" hidden>
+                <div class="la-created-label">New tracking URL</div>
+                <div class="la-created-url" id="linkAnalyticsCreatedUrl"></div>
+                <div class="la-created-meta" id="linkAnalyticsCreatedMeta"></div>
+                <div class="la-created-actions">
+                  <button class="ghost-btn" id="linkAnalyticsCopyCreatedBtn" type="button">Copy URL</button>
+                </div>
+              </div>
+              <p class="plate-hint"><strong>Consent first.</strong> The tracking page shows a notice before any click is recorded and never attempts to identify visitors.</p>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <div class="plate-card-title">Retention</div>
+                <span class="plate-chip" id="linkAnalyticsRetentionChip">—</span>
+              </div>
+              <form class="la-form" id="linkAnalyticsRetentionForm" autocomplete="off">
+                <div>
+                  <label class="la-label" for="linkAnalyticsRetentionDays">Keep links &amp; clicks for (days)</label>
+                  <div class="la-inline-row">
+                    <input class="la-input" id="linkAnalyticsRetentionDays" type="number" min="0" max="3650" step="1" value="30">
+                    <button class="ghost-btn" id="linkAnalyticsRetentionBtn" type="submit">Save</button>
+                  </div>
+                </div>
+              </form>
+              <p class="plate-hint">Expired links and clicks are purged automatically. Setting 0 clears stored data immediately.</p>
+              <button class="ghost-btn la-danger" id="linkAnalyticsDeleteAllBtn" type="button">Delete all data</button>
+            </div>
+
+            <div class="plate-card">
+              <div class="plate-card-head">
+                <div class="plate-card-title">Privacy safeguards</div>
+              </div>
+              <ul class="la-privacy-list">
+                <li><strong>Opt-in only.</strong> Clicks are recorded only after the visitor agrees on the notice.</li>
+                <li><strong>Approximate only.</strong> Coarse country/city is stored only with separate geo consent.</li>
+                <li><strong>No identity.</strong> No fingerprinting, visitor profiles or home-address lookup.</li>
+                <li><strong>Controllable.</strong> Retention is configurable and links or data can be deleted.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="plate-results" id="linkAnalyticsResults">
+            <div class="plate-kpis" id="linkAnalyticsKpis"></div>
+            <div class="plate-notice">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+              <div><strong>Consent-based analytics.</strong> Only opted-in clicks appear below. Geo fields stay empty unless the visitor gave separate location consent, and raw IP addresses are never stored or shown.</div>
+            </div>
+
+            <div class="la-error" id="linkAnalyticsError" hidden><span id="linkAnalyticsErrorText"></span></div>
+
+            <div class="la-section">
+              <div class="la-section-head">
+                <div>
+                  <div class="la-section-title">Tracking links</div>
+                  <div class="la-section-sub" id="linkAnalyticsLinksSub">Loading…</div>
+                </div>
+              </div>
+              <div class="la-empty" id="linkAnalyticsLinksEmpty" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 4.9M14 11a5 5 0 0 0-7.1 0l-2.4 2.4a5 5 0 0 0 7.1 7.1L13 19.1"/></svg>
+                <h3>No tracking links yet</h3>
+                <p>Create a link from the destination URL field. Every link gets a unique token and a consent notice page.</p>
+              </div>
+              <div class="table-wrap" id="linkAnalyticsLinksWrap" hidden>
+                <table class="eng-table la-table">
+                  <thead>
+                    <tr><th>Destination</th><th>Clicks</th><th>Created</th><th>Expires</th><th>Last click</th><th>Actions</th></tr>
+                  </thead>
+                  <tbody id="linkAnalyticsLinksBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="la-section">
+              <div class="la-section-head">
+                <div>
+                  <div class="la-section-title">Click analytics</div>
+                  <div class="la-section-sub" id="linkAnalyticsClicksSub">Loading…</div>
+                </div>
+                <div class="la-analytics-tools">
+                  <select class="la-select" id="linkAnalyticsFilter" aria-label="Filter analytics by link">
+                    <option value="">All links</option>
+                  </select>
+                  <button class="ghost-btn" id="linkAnalyticsExportBtn" type="button" title="Export consented clicks as CSV">Export CSV</button>
+                </div>
+              </div>
+              <div class="la-breakdowns" id="linkAnalyticsBreakdowns" hidden></div>
+              <div class="la-empty" id="linkAnalyticsClicksEmpty" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg>
+                <h3>No consented clicks yet</h3>
+                <p>When a visitor opens a tracking link and opts in on the notice, the recorded timestamp, browser, device and consent choices will appear here.</p>
+              </div>
+              <div class="table-wrap" id="linkAnalyticsClicksWrap" hidden>
+                <table class="eng-table la-table">
+                  <thead>
+                    <tr><th>Time</th><th>Destination</th><th>Browser</th><th>Device</th><th>Approx. location</th><th>Consent</th></tr>
+                  </thead>
+                  <tbody id="linkAnalyticsClicksBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 </div>
@@ -2873,7 +3178,7 @@
     nmap: "http://127.0.0.1:8004",
     plate: "http://127.0.0.1:8005",
     discord: "http://127.0.0.1:8006",
-    iplink: "http://127.0.0.1:8007"
+    linkAnalytics: "http://127.0.0.1:8007"
   };
 
   function apiBase() {
@@ -3236,9 +3541,9 @@
   var discordExportBtn = document.getElementById("discordExportBtn");
   var discordResultMeta = document.getElementById("discordResultMeta");
 
-  var iplinkToolList = document.getElementById("iplinkToolList");
-  var iplinkDot = document.getElementById("iplinkDot");
-  var iplinkStateText = document.getElementById("iplinkStateText");
+  var linkAnalyticsToolList = document.getElementById("linkAnalyticsToolList");
+  var linkAnalyticsDot = document.getElementById("linkAnalyticsDot");
+  var linkAnalyticsStateText = document.getElementById("linkAnalyticsStateText");
 
   var discordState = {
     result: null,
@@ -3369,7 +3674,7 @@
     if (nmapToolList) nmapToolList.innerHTML = "";
     if (plateToolList) plateToolList.innerHTML = "";
     if (discordToolList) discordToolList.innerHTML = "";
-    if (iplinkToolList) iplinkToolList.innerHTML = "";
+    if (linkAnalyticsToolList) linkAnalyticsToolList.innerHTML = "";
     /* Sidebar shows only the primary tools — engine names are not listed here.
        Engine detail stays available in the results panel engine strip. */
     toolCount.textContent = "8";
@@ -3381,7 +3686,7 @@
       { name: "Nmap", tool: "nmap", list: nmapToolList },
       { name: "License Plate", tool: "plate", list: plateToolList },
       { name: "Discord", tool: "discord", list: discordToolList },
-      { name: "IP link", tool: "iplink", list: iplinkToolList }
+      { name: "Link Analytics", tool: "linkanalytics", list: linkAnalyticsToolList }
     ];
     staticItems.forEach(function (item) {
       if (!item.list) return;
@@ -3436,10 +3741,11 @@
       openDiscordView();
       return;
     }
-    if (tool === "iplink") {
-      openIPLinkView();
+    if (tool === "linkanalytics") {
+      openLinkAnalyticsRoute();
       return;
     }
+    hideLinkAnalyticsView(true);
     closeNmapView();
     closePoliceView();
     closePlateView();
@@ -3728,6 +4034,7 @@
     }
     hidePlateView();
     hideDiscordView();
+    hideLinkAnalyticsView();
     nmapView.hidden = false;
     hero.hidden = true;
     panelShell.hidden = true;
@@ -4484,6 +4791,7 @@
     hideNmapView();
     hidePoliceView();
     hideDiscordView();
+    hideLinkAnalyticsView();
     plateView.hidden = false;
     hero.hidden = true;
     panelShell.hidden = true;
@@ -4983,6 +5291,7 @@
     hideNmapView();
     hidePoliceView();
     hidePlateView();
+    hideLinkAnalyticsView();
     discordView.hidden = false;
     hero.hidden = true;
     panelShell.hidden = true;
@@ -5061,28 +5370,944 @@
   })();
 
   /* ============================================================
-     IP link
+     Link Analytics (native ORBIS module)
      ============================================================ */
-  function setIPLinkStatus(online, message) {
-    if (iplinkDot) iplinkDot.className = "state-dot " + (online ? "online" : "offline");
-    if (iplinkStateText) iplinkStateText.textContent = message;
+  var LINK_ANALYTICS_HASH = "#/link-analytics";
+
+  var linkAnalyticsView = document.getElementById("linkAnalyticsView");
+  var linkAnalyticsBackBtn = document.getElementById("linkAnalyticsBackBtn");
+  var linkAnalyticsRefreshBtn = document.getElementById("linkAnalyticsRefreshBtn");
+  var linkAnalyticsUpdated = document.getElementById("linkAnalyticsUpdated");
+  var linkAnalyticsEngineDot = document.getElementById("linkAnalyticsEngineDot");
+  var linkAnalyticsEngineText = document.getElementById("linkAnalyticsEngineText");
+  var linkAnalyticsCountChip = document.getElementById("linkAnalyticsCountChip");
+  var linkAnalyticsCreateForm = document.getElementById("linkAnalyticsCreateForm");
+  var linkAnalyticsDestination = document.getElementById("linkAnalyticsDestination");
+  var linkAnalyticsCreateBtn = document.getElementById("linkAnalyticsCreateBtn");
+  var linkAnalyticsCreated = document.getElementById("linkAnalyticsCreated");
+  var linkAnalyticsCreatedUrl = document.getElementById("linkAnalyticsCreatedUrl");
+  var linkAnalyticsCopyCreatedBtn = document.getElementById("linkAnalyticsCopyCreatedBtn");
+  var linkAnalyticsRetentionForm = document.getElementById("linkAnalyticsRetentionForm");
+  var linkAnalyticsRetentionDays = document.getElementById("linkAnalyticsRetentionDays");
+  var linkAnalyticsRetentionBtn = document.getElementById("linkAnalyticsRetentionBtn");
+  var linkAnalyticsRetentionChip = document.getElementById("linkAnalyticsRetentionChip");
+  var linkAnalyticsDeleteAllBtn = document.getElementById("linkAnalyticsDeleteAllBtn");
+  var linkAnalyticsKpis = document.getElementById("linkAnalyticsKpis");
+  var linkAnalyticsError = document.getElementById("linkAnalyticsError");
+  var linkAnalyticsErrorText = document.getElementById("linkAnalyticsErrorText");
+  var linkAnalyticsLinksSub = document.getElementById("linkAnalyticsLinksSub");
+  var linkAnalyticsLinksEmpty = document.getElementById("linkAnalyticsLinksEmpty");
+  var linkAnalyticsLinksWrap = document.getElementById("linkAnalyticsLinksWrap");
+  var linkAnalyticsLinksBody = document.getElementById("linkAnalyticsLinksBody");
+  var linkAnalyticsClicksSub = document.getElementById("linkAnalyticsClicksSub");
+  var linkAnalyticsFilter = document.getElementById("linkAnalyticsFilter");
+  var linkAnalyticsClicksEmpty = document.getElementById("linkAnalyticsClicksEmpty");
+  var linkAnalyticsClicksWrap = document.getElementById("linkAnalyticsClicksWrap");
+  var linkAnalyticsClicksBody = document.getElementById("linkAnalyticsClicksBody");
+  var linkAnalyticsBreakdowns = document.getElementById("linkAnalyticsBreakdowns");
+  var linkAnalyticsExportBtn = document.getElementById("linkAnalyticsExportBtn");
+  var linkAnalyticsExpiresDays = document.getElementById("linkAnalyticsExpiresDays");
+  var linkAnalyticsCreatedMeta = document.getElementById("linkAnalyticsCreatedMeta");
+
+  var linkTunnelChip = document.getElementById("linkTunnelChip");
+  var linkTunnelDot = document.getElementById("linkTunnelDot");
+  var linkTunnelStatusText = document.getElementById("linkTunnelStatusText");
+  var linkTunnelTrackingDot = document.getElementById("linkTunnelTrackingDot");
+  var linkTunnelTrackingText = document.getElementById("linkTunnelTrackingText");
+  var linkTunnelPublicUrl = document.getElementById("linkTunnelPublicUrl");
+  var linkTunnelCopyBtn = document.getElementById("linkTunnelCopyBtn");
+  var linkTunnelEndpointMeta = document.getElementById("linkTunnelEndpointMeta");
+  var linkTunnelMode = document.getElementById("linkTunnelMode");
+  var linkTunnelStartBtn = document.getElementById("linkTunnelStartBtn");
+  var linkTunnelStopBtn = document.getElementById("linkTunnelStopBtn");
+  var linkTunnelLastSuccess = document.getElementById("linkTunnelLastSuccess");
+  var linkTunnelTarget = document.getElementById("linkTunnelTarget");
+  var linkTunnelCloudflared = document.getElementById("linkTunnelCloudflared");
+  var linkTunnelError = document.getElementById("linkTunnelError");
+  var linkTunnelErrorText = document.getElementById("linkTunnelErrorText");
+
+  var linkAnalyticsState = {
+    links: [],
+    analytics: null,
+    retentionDays: 30,
+    filter: "",
+    createdUrl: "",
+    seq: 0,
+    tunnel: null,
+    tunnelSeq: 0,
+    tunnelTimer: null,
+    tunnelBusy: false,
+    lastVerifiedUrl: "",
+    openedInApp: false
+  };
+
+  function linkAnalyticsBase() {
+    return SERVICE_BASES.linkAnalytics || "";
   }
 
-  function refreshIPLinkStatus() {
-    fetch(SERVICE_BASES.iplink + "/api/health")
-      .then(function (res) { return parseResponse(res).then(function (data) { return { ok: res.ok, data: data }; }); })
+  function laApi(path, options) {
+    var opts = options || {};
+    return fetch(linkAnalyticsBase() + path, opts).then(function (res) {
+      return parseResponse(res).then(function (data) {
+        if (!res.ok) {
+          var msg = (data && (data.error || data.detail)) || ("HTTP " + res.status);
+          throw new Error(msg);
+        }
+        return data;
+      });
+    });
+  }
+
+  function laEl(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function laFormatTime(value) {
+    if (!value) return "—";
+    var d = new Date(value);
+    if (isNaN(d.getTime())) return String(value);
+    return d.toLocaleString(undefined, {
+      year: "numeric", month: "short", day: "numeric",
+      hour: "2-digit", minute: "2-digit"
+    });
+  }
+
+  function laLocation(click) {
+    if (!click.geo_consent) {
+      return { text: "Not collected", none: true };
+    }
+    var parts = [click.city, click.region, click.country].filter(Boolean);
+    if (!parts.length) {
+      return { text: "Consent given · unavailable", none: true };
+    }
+    return { text: parts.join(", "), none: false };
+  }
+
+  function setLinkAnalyticsStatus(online, message) {
+    var cls = "state-dot " + (online ? "online" : "offline");
+    if (linkAnalyticsDot) linkAnalyticsDot.className = cls;
+    if (linkAnalyticsStateText) linkAnalyticsStateText.textContent = message;
+    if (linkAnalyticsEngineDot) linkAnalyticsEngineDot.className = cls;
+    if (linkAnalyticsEngineText) linkAnalyticsEngineText.textContent = message;
+  }
+
+  function setLinkAnalyticsError(message) {
+    if (!linkAnalyticsError) return;
+    if (message) {
+      if (linkAnalyticsErrorText) linkAnalyticsErrorText.textContent = message;
+      linkAnalyticsError.hidden = false;
+    } else {
+      linkAnalyticsError.hidden = true;
+      if (linkAnalyticsErrorText) linkAnalyticsErrorText.textContent = "";
+    }
+  }
+
+  function updateLinkAnalyticsRetentionUi(forceInput) {
+    var days = linkAnalyticsState.retentionDays;
+    if (linkAnalyticsRetentionChip) {
+      linkAnalyticsRetentionChip.textContent = days + (days === 1 ? " day" : " days");
+    }
+    if (linkAnalyticsRetentionDays && (forceInput || document.activeElement !== linkAnalyticsRetentionDays)) {
+      linkAnalyticsRetentionDays.value = String(days);
+    }
+  }
+
+  function refreshLinkAnalyticsStatus() {
+    fetch(linkAnalyticsBase() + "/api/health")
+      .then(function (res) {
+        return parseResponse(res).then(function (data) { return { ok: res.ok, data: data }; });
+      })
       .then(function (r) {
-        if (!r.ok) throw new Error(r.data.detail || ("HTTP " + r.status));
-        setIPLinkStatus(true, "API connected");
+        if (!r.ok) throw new Error((r.data && (r.data.error || r.data.detail)) || ("HTTP " + r.status));
+        if (r.data && typeof r.data.retention_days === "number") {
+          linkAnalyticsState.retentionDays = r.data.retention_days;
+          updateLinkAnalyticsRetentionUi();
+        }
+        setLinkAnalyticsStatus(true, "API connected");
       })
       .catch(function () {
-        setIPLinkStatus(false, "API unavailable");
+        setLinkAnalyticsStatus(false, "API unavailable");
       });
   }
 
-  function openIPLinkView() {
-    window.open(SERVICE_BASES.iplink + "/", "_blank");
+  /* ---------------- Cloudflare Tunnel / public endpoint ---------------- */
+
+  function setLinkTunnelError(message) {
+    if (!linkTunnelError) return;
+    if (message) {
+      if (linkTunnelErrorText) linkTunnelErrorText.textContent = message;
+      linkTunnelError.hidden = false;
+    } else {
+      linkTunnelError.hidden = true;
+      if (linkTunnelErrorText) linkTunnelErrorText.textContent = "";
+    }
   }
+
+  function clearLinkAnalyticsCreated() {
+    linkAnalyticsState.createdUrl = "";
+    if (linkAnalyticsCreated) linkAnalyticsCreated.hidden = true;
+    if (linkAnalyticsCopyCreatedBtn) linkAnalyticsCopyCreatedBtn.disabled = true;
+  }
+
+  function laTunnelStatusLabel(status, verified) {
+    if (status === "connected") return verified ? "Connected · verified" : "Connected";
+    if (status === "starting") return "Starting…";
+    if (status === "degraded") return "Degraded";
+    if (status === "unverified") return "Unverified";
+    if (status === "error") return "Error";
+    return "Stopped";
+  }
+
+  function renderLinkTunnel() {
+    var t = linkAnalyticsState.tunnel;
+    if (!t) return;
+    var status = t.status || "stopped";
+    var verified = !!t.verified;
+    var online = status === "connected" && verified;
+
+    if (linkTunnelDot) linkTunnelDot.className = "state-dot " + (online ? "online" : "offline");
+    if (linkTunnelStatusText) linkTunnelStatusText.textContent = laTunnelStatusLabel(status, verified);
+    if (linkTunnelChip) linkTunnelChip.textContent = laTunnelStatusLabel(status, verified);
+
+    var tracking = t.tracking_service || {};
+    if (linkTunnelTrackingDot) linkTunnelTrackingDot.className = "state-dot " + (tracking.ok ? "online" : "offline");
+    if (linkTunnelTrackingText) {
+      linkTunnelTrackingText.textContent = tracking.ok
+        ? "healthy"
+        : (tracking.error ? "unavailable · " + tracking.error : "unavailable");
+    }
+    if (linkTunnelTarget) {
+      var target = tracking.url || t.target || "127.0.0.1:8008";
+      linkTunnelTarget.textContent = String(target).replace(/^https?:\/\//, "");
+    }
+
+    var publicUrl = verified && t.public_url ? t.public_url : "";
+    var fallbackBase = (!publicUrl && t.public_base_url) ? t.public_base_url : "";
+    var shown = publicUrl || fallbackBase;
+    if (linkTunnelPublicUrl) {
+      linkTunnelPublicUrl.textContent = shown || "Not connected";
+      linkTunnelPublicUrl.style.opacity = shown ? "" : "0.6";
+    }
+    if (linkTunnelCopyBtn) {
+      linkTunnelCopyBtn.disabled = !shown;
+      linkTunnelCopyBtn.title = shown ? "Copy public HTTPS endpoint" : "No verified public endpoint yet";
+      linkTunnelCopyBtn.dataset.url = shown || "";
+    }
+    if (linkTunnelEndpointMeta) {
+      if (publicUrl) {
+        linkTunnelEndpointMeta.textContent = "Verified Cloudflare Tunnel · " + (t.mode === "named" ? "named tunnel" : "Quick Tunnel");
+      } else if (fallbackBase) {
+        linkTunnelEndpointMeta.textContent = "From PUBLIC_BASE_URL · Cloudflare Tunnel is not connected";
+      } else {
+        linkTunnelEndpointMeta.textContent = t.public_base_error || "Start the Cloudflare Tunnel to get a public HTTPS URL";
+      }
+    }
+
+    if (linkTunnelLastSuccess) {
+      linkTunnelLastSuccess.textContent = t.last_success_at ? laFormatTime(t.last_success_at) : "Never";
+    }
+    if (linkTunnelCloudflared) {
+      var cf = t.cloudflared || {};
+      linkTunnelCloudflared.textContent = cf.installed
+        ? "cloudflared: " + (cf.version || "installed")
+        : "cloudflared: not found · install with \"winget install --id Cloudflare.cloudflared -e\" or run start_cloudflare_tunnel.ps1 -InstallCloudflared";
+    }
+    if (linkTunnelMode) {
+      if (t.mode && document.activeElement !== linkTunnelMode && !linkTunnelMode.dataset.touched) {
+        linkTunnelMode.value = t.mode;
+      }
+      linkTunnelMode.disabled = !!t.process_alive || linkAnalyticsState.tunnelBusy;
+    }
+    if (linkTunnelStartBtn) {
+      linkTunnelStartBtn.disabled = linkAnalyticsState.tunnelBusy || !!t.process_alive || status === "starting";
+      linkTunnelStartBtn.textContent = (linkAnalyticsState.tunnelBusy || status === "starting") ? "Starting…" : "Start tunnel";
+    }
+    if (linkTunnelStopBtn) {
+      linkTunnelStopBtn.disabled = linkAnalyticsState.tunnelBusy || (!t.process_alive && status !== "starting");
+    }
+    setLinkTunnelError(t.error || "");
+  }
+
+  function stopLinkTunnelPolling() {
+    if (linkAnalyticsState.tunnelTimer) {
+      clearTimeout(linkAnalyticsState.tunnelTimer);
+      linkAnalyticsState.tunnelTimer = null;
+    }
+  }
+
+  function scheduleLinkTunnelPoll() {
+    stopLinkTunnelPolling();
+    if (!linkAnalyticsView || linkAnalyticsView.hidden) return;
+    var t = linkAnalyticsState.tunnel || {};
+    var delay = (t.status === "starting" || linkAnalyticsState.tunnelBusy) ? 1800 : 5000;
+    linkAnalyticsState.tunnelTimer = setTimeout(function () {
+      linkAnalyticsState.tunnelTimer = null;
+      if (!linkAnalyticsView || linkAnalyticsView.hidden) return;
+      refreshLinkTunnelStatus(false, false);
+    }, delay);
+  }
+
+  function refreshLinkTunnelStatus(force, suppressReload) {
+    var seq = ++linkAnalyticsState.tunnelSeq;
+    var path = "/api/tunnel/status" + (force ? "?force=1" : "");
+    return fetch(linkAnalyticsBase() + path, { cache: "no-store" }).then(function (res) {
+      return parseResponse(res).then(function (data) {
+        return { ok: res.ok, status: res.status, data: data };
+      });
+    }).then(function (r) {
+      if (seq !== linkAnalyticsState.tunnelSeq) return;
+      if (!r.ok) throw new Error((r.data && (r.data.error || r.data.detail)) || ("HTTP " + r.status));
+      var data = r.data || {};
+      var prior = linkAnalyticsState.tunnel;
+      linkAnalyticsState.tunnel = data;
+      renderLinkTunnel();
+
+      var urlKey = (data.verified && data.public_url) ? data.public_url : "";
+      var prevUrl = (prior && prior.verified && prior.public_url) ? prior.public_url : "";
+      if (prevUrl !== urlKey) clearLinkAnalyticsCreated();
+      var firstSeen = false;
+      if (urlKey) {
+        if (urlKey !== linkAnalyticsState.lastVerifiedUrl) {
+          linkAnalyticsState.lastVerifiedUrl = urlKey;
+          firstSeen = true;
+        }
+      } else {
+        linkAnalyticsState.lastVerifiedUrl = "";
+      }
+      if (firstSeen && !suppressReload && linkAnalyticsView && !linkAnalyticsView.hidden) {
+        loadLinkAnalytics();
+      }
+      if (prior && prior.status === "starting" && data.status === "connected" && data.verified) {
+        showOrbisToast("Cloudflare Tunnel connected");
+      }
+      scheduleLinkTunnelPoll();
+    }).catch(function (err) {
+      if (seq !== linkAnalyticsState.tunnelSeq) return;
+      var t = linkAnalyticsState.tunnel || {};
+      t.status = "error";
+      t.verified = false;
+      t.error = "Could not read tunnel status from the admin API: " + (err.message || "API unavailable");
+      linkAnalyticsState.tunnel = t;
+      linkAnalyticsState.lastVerifiedUrl = "";
+      renderLinkTunnel();
+      scheduleLinkTunnelPoll();
+    });
+  }
+
+  function startLinkTunnel() {
+    if (linkAnalyticsState.tunnelBusy) return;
+    var mode = linkTunnelMode ? linkTunnelMode.value : "quick";
+    linkAnalyticsState.tunnelBusy = true;
+    setLinkTunnelError("");
+    renderLinkTunnel();
+    laApi("/api/tunnel/start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: mode })
+    }).then(function (data) {
+      showOrbisToast((data && data.message) || "Cloudflare Tunnel starting");
+    }).catch(function (err) {
+      setLinkTunnelError(err.message || "Could not start Cloudflare Tunnel");
+      showOrbisToast("Could not start Cloudflare Tunnel");
+    }).finally(function () {
+      linkAnalyticsState.tunnelBusy = false;
+      refreshLinkTunnelStatus(true, false);
+    });
+  }
+
+  function stopLinkTunnel() {
+    if (linkAnalyticsState.tunnelBusy) return;
+    linkAnalyticsState.tunnelBusy = true;
+    setLinkTunnelError("");
+    renderLinkTunnel();
+    laApi("/api/tunnel/stop", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({})
+    }).then(function (data) {
+      showOrbisToast((data && data.message) || "Cloudflare Tunnel stopped");
+    }).catch(function (err) {
+      setLinkTunnelError("Could not stop Cloudflare Tunnel: " + (err.message || "API unavailable"));
+      showOrbisToast("Could not stop Cloudflare Tunnel");
+    }).finally(function () {
+      linkAnalyticsState.tunnelBusy = false;
+      refreshLinkTunnelStatus(true, false).then(function () {
+        if (linkAnalyticsView && !linkAnalyticsView.hidden) loadLinkAnalytics();
+      });
+    });
+  }
+
+  function laKpi(label, value, suffix) {
+    var box = laEl("div", "plate-kpi");
+    box.appendChild(laEl("dt", null, label));
+    var dd = laEl("dd", null, value);
+    if (suffix) dd.appendChild(laEl("small", null, suffix));
+    box.appendChild(dd);
+    return box;
+  }
+
+  function renderLinkAnalyticsKpis() {
+    if (!linkAnalyticsKpis) return;
+    var a = linkAnalyticsState.analytics || {};
+    linkAnalyticsKpis.innerHTML = "";
+    linkAnalyticsKpis.appendChild(laKpi("Tracking links", a.total_links || 0));
+    linkAnalyticsKpis.appendChild(laKpi("Consented clicks", a.total_clicks || 0));
+    linkAnalyticsKpis.appendChild(laKpi("Links with clicks", a.links_with_clicks || 0));
+    linkAnalyticsKpis.appendChild(laKpi("Retention", linkAnalyticsState.retentionDays, "days"));
+  }
+
+  function deleteLinkAnalyticsLink(link) {
+    if (!window.confirm("Delete this tracking link and its click records? This cannot be undone.")) return;
+    laApi("/api/delete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: link.token })
+    }).then(function () {
+      if (linkAnalyticsState.filter === link.token) linkAnalyticsState.filter = "";
+      if (linkAnalyticsState.createdUrl && linkAnalyticsState.createdUrl.indexOf(link.token) !== -1) {
+        clearLinkAnalyticsCreated();
+      }
+      showOrbisToast("Tracking link deleted");
+      return loadLinkAnalytics();
+    }).catch(function (err) {
+      setLinkAnalyticsError("Could not delete link: " + (err.message || "API unavailable"));
+      showOrbisToast("Could not delete link");
+    });
+  }
+
+  function renderLinkAnalyticsLinks() {
+    var links = linkAnalyticsState.links || [];
+    var a = linkAnalyticsState.analytics || {};
+    if (linkAnalyticsCountChip) {
+      linkAnalyticsCountChip.textContent = links.length + (links.length === 1 ? " link" : " links");
+    }
+    if (linkAnalyticsLinksSub) {
+      linkAnalyticsLinksSub.textContent = links.length
+        ? links.length + (links.length === 1 ? " link" : " links") + " · " +
+          (a.total_clicks || 0) + " consented click" + ((a.total_clicks || 0) === 1 ? "" : "s")
+        : "No links created yet";
+    }
+
+    if (linkAnalyticsFilter) {
+      linkAnalyticsFilter.innerHTML = "";
+      var allOpt = document.createElement("option");
+      allOpt.value = "";
+      allOpt.textContent = "All links";
+      linkAnalyticsFilter.appendChild(allOpt);
+      links.forEach(function (link) {
+        var opt = document.createElement("option");
+        opt.value = link.token;
+        var label = link.destination.length > 46 ? link.destination.slice(0, 45) + "…" : link.destination;
+        opt.textContent = label;
+        linkAnalyticsFilter.appendChild(opt);
+      });
+      var exists = links.some(function (l) { return l.token === linkAnalyticsState.filter; });
+      if (!exists) linkAnalyticsState.filter = "";
+      linkAnalyticsFilter.value = linkAnalyticsState.filter;
+    }
+
+    if (linkAnalyticsLinksBody) linkAnalyticsLinksBody.innerHTML = "";
+    if (!links.length) {
+      if (linkAnalyticsLinksEmpty) linkAnalyticsLinksEmpty.hidden = false;
+      if (linkAnalyticsLinksWrap) linkAnalyticsLinksWrap.hidden = true;
+      return;
+    }
+    if (linkAnalyticsLinksEmpty) linkAnalyticsLinksEmpty.hidden = true;
+    if (linkAnalyticsLinksWrap) linkAnalyticsLinksWrap.hidden = false;
+
+    links.forEach(function (link) {
+      var tr = document.createElement("tr");
+
+      var destTd = document.createElement("td");
+      destTd.appendChild(laEl("div", "la-dest", link.destination));
+      destTd.appendChild(laEl("div", "la-token", "/t/" + link.token));
+      tr.appendChild(destTd);
+
+      var clicksTd = document.createElement("td");
+      clicksTd.appendChild(laEl("span", "la-num", String(link.click_count || 0)));
+      tr.appendChild(clicksTd);
+
+      var createdTd = document.createElement("td");
+      createdTd.appendChild(laEl("span", "la-time", laFormatTime(link.created_at)));
+      tr.appendChild(createdTd);
+
+      var expiresTd = document.createElement("td");
+      if (link.expires_at) {
+        expiresTd.appendChild(laEl("span", "la-time", laFormatTime(link.expires_at)));
+        if (link.expired) expiresTd.appendChild(laEl("span", "la-expired-badge", "Expired"));
+      } else {
+        expiresTd.appendChild(laEl("span", "la-time", "Never"));
+      }
+      tr.appendChild(expiresTd);
+
+      var lastTd = document.createElement("td");
+      lastTd.appendChild(laEl("span", "la-time", link.last_click ? laFormatTime(link.last_click) : "—"));
+      tr.appendChild(lastTd);
+
+      var actionsTd = document.createElement("td");
+      var actions = laEl("div", "la-row-actions");
+
+      var copyBtn = laEl("button", "ghost-btn", "Copy URL");
+      copyBtn.type = "button";
+      copyBtn.disabled = !link.tracking_url;
+      copyBtn.title = link.tracking_url
+        ? "Copy public tracking URL"
+        : "Start the Cloudflare Tunnel (or set PUBLIC_BASE_URL) to enable public URLs";
+      copyBtn.addEventListener("click", function () {
+        if (!link.tracking_url) {
+          showOrbisToast("No verified public URL available");
+          return;
+        }
+        nmapCopyText(link.tracking_url, "Tracking URL");
+      });
+      actions.appendChild(copyBtn);
+
+      var statsBtn = laEl("button", "ghost-btn", linkAnalyticsState.filter === link.token ? "Showing" : "Stats");
+      statsBtn.type = "button";
+      statsBtn.title = "Filter click analytics to this link";
+      statsBtn.addEventListener("click", function () {
+        linkAnalyticsState.filter = linkAnalyticsState.filter === link.token ? "" : link.token;
+        if (linkAnalyticsFilter) linkAnalyticsFilter.value = linkAnalyticsState.filter;
+        loadLinkAnalytics();
+      });
+      actions.appendChild(statsBtn);
+
+      var delBtn = laEl("button", "ghost-btn", "Delete");
+      delBtn.type = "button";
+      delBtn.title = "Delete link and its click records";
+      delBtn.addEventListener("click", function () { deleteLinkAnalyticsLink(link); });
+      actions.appendChild(delBtn);
+
+      actionsTd.appendChild(actions);
+      tr.appendChild(actionsTd);
+      if (linkAnalyticsLinksBody) linkAnalyticsLinksBody.appendChild(tr);
+    });
+  }
+
+  function renderLinkAnalyticsClicks() {
+    var a = linkAnalyticsState.analytics || {};
+    var clicks = a.clicks || [];
+    if (linkAnalyticsClicksSub) {
+      var filtered = a.filtered_clicks || 0;
+      var sub = filtered + " consented click" + (filtered === 1 ? "" : "s");
+      if (linkAnalyticsState.filter) sub += " · filtered to selected link";
+      else if ((a.geo_clicks || 0) > 0) sub += " · " + a.geo_clicks + " with geo consent";
+      linkAnalyticsClicksSub.textContent = sub;
+    }
+    if (linkAnalyticsClicksBody) linkAnalyticsClicksBody.innerHTML = "";
+    if (!clicks.length) {
+      if (linkAnalyticsClicksEmpty) linkAnalyticsClicksEmpty.hidden = false;
+      if (linkAnalyticsClicksWrap) linkAnalyticsClicksWrap.hidden = true;
+      return;
+    }
+    if (linkAnalyticsClicksEmpty) linkAnalyticsClicksEmpty.hidden = true;
+    if (linkAnalyticsClicksWrap) linkAnalyticsClicksWrap.hidden = false;
+
+    clicks.forEach(function (click) {
+      var tr = document.createElement("tr");
+
+      var timeTd = document.createElement("td");
+      timeTd.appendChild(laEl("span", "la-time", laFormatTime(click.timestamp)));
+      tr.appendChild(timeTd);
+
+      var destTd = document.createElement("td");
+      destTd.appendChild(laEl("div", "la-dest", click.destination));
+      destTd.appendChild(laEl("div", "la-token", "/t/" + click.token));
+      tr.appendChild(destTd);
+
+      tr.appendChild(laEl("td", null, click.browser || "Unknown"));
+      tr.appendChild(laEl("td", null, click.device || "Desktop"));
+
+      var loc = laLocation(click);
+      var locTd = document.createElement("td");
+      locTd.appendChild(laEl("span", "la-location" + (loc.none ? " none" : ""), loc.text));
+      tr.appendChild(locTd);
+
+      var consentTd = document.createElement("td");
+      var badges = laEl("div", "la-badges");
+      var trackedBadge = laEl("span", "plate-badge" + (click.tracking_consent ? " confirmed" : ""), click.tracking_consent ? "Tracked" : "Not tracked");
+      badges.appendChild(trackedBadge);
+      badges.appendChild(laEl("span", "plate-badge", click.geo_consent ? "Geo on" : "Geo off"));
+      consentTd.appendChild(badges);
+      tr.appendChild(consentTd);
+
+      if (linkAnalyticsClicksBody) linkAnalyticsClicksBody.appendChild(tr);
+    });
+  }
+
+  function laBreakdownCard(title, items, emptyText) {
+    var card = laEl("div", "la-breakdown");
+    card.appendChild(laEl("div", "la-breakdown-title", title));
+    var list = Array.isArray(items) ? items.filter(function (it) { return it && it.n; }) : [];
+    if (!list.length) {
+      card.appendChild(laEl("div", "la-breakdown-empty", emptyText));
+      return card;
+    }
+    var top = list.slice(0, 5);
+    var max = top[0].n || 1;
+    var wrap = laEl("div", "la-breakdown-list");
+    top.forEach(function (item) {
+      var row = laEl("div", "la-breakdown-row");
+      row.appendChild(laEl("span", "la-breakdown-name", item.label || "Unknown"));
+      row.appendChild(laEl("span", "la-breakdown-count", String(item.n)));
+      var bar = laEl("div", "la-breakdown-bar");
+      var fill = laEl("span");
+      fill.style.width = Math.max(4, Math.round((item.n / max) * 100)) + "%";
+      bar.appendChild(fill);
+      row.appendChild(bar);
+      wrap.appendChild(row);
+    });
+    card.appendChild(wrap);
+    return card;
+  }
+
+  function renderLinkAnalyticsBreakdowns() {
+    if (!linkAnalyticsBreakdowns) return;
+    var a = linkAnalyticsState.analytics || {};
+    function mapRows(rows, key) {
+      return (rows || []).map(function (r) {
+        var raw = r[key];
+        return { label: raw || "Unknown", n: Number(r.n) || 0 };
+      }).sort(function (x, y) { return y.n - x.n; });
+    }
+    linkAnalyticsBreakdowns.innerHTML = "";
+    linkAnalyticsBreakdowns.appendChild(laBreakdownCard("Country", mapRows(a.by_country, "country"), "No geo-consented clicks"));
+    linkAnalyticsBreakdowns.appendChild(laBreakdownCard("Region", mapRows(a.by_region, "region"), "No geo-consented clicks"));
+    linkAnalyticsBreakdowns.appendChild(laBreakdownCard("Browser", mapRows(a.by_browser, "browser"), "No clicks yet"));
+    linkAnalyticsBreakdowns.appendChild(laBreakdownCard("Device", mapRows(a.by_device, "device"), "No clicks yet"));
+    linkAnalyticsBreakdowns.hidden = false;
+  }
+
+  function exportLinkAnalyticsCsv() {
+    if (linkAnalyticsExportBtn) linkAnalyticsExportBtn.disabled = true;
+    var path = "/api/export.csv";
+    if (linkAnalyticsState.filter) path += "?token=" + encodeURIComponent(linkAnalyticsState.filter);
+    fetch(linkAnalyticsBase() + path, { cache: "no-store" }).then(function (res) {
+      if (!res.ok) {
+        return parseResponse(res).then(function (data) {
+          throw new Error((data && (data.error || data.detail)) || ("HTTP " + res.status));
+        });
+      }
+      return res.blob();
+    }).then(function (blob) {
+      function pad(n) { return (n < 10 ? "0" : "") + n; }
+      var d = new Date();
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement("a");
+      link.href = url;
+      link.download = "orbis-link-analytics-" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) +
+        "-" + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()) + ".csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showOrbisToast("CSV exported");
+    }).catch(function (err) {
+      setLinkAnalyticsError("Could not export CSV: " + (err.message || "API unavailable"));
+      showOrbisToast("Could not export CSV");
+    }).finally(function () {
+      if (linkAnalyticsExportBtn) linkAnalyticsExportBtn.disabled = false;
+    });
+  }
+
+  function loadLinkAnalytics() {
+    var seq = ++linkAnalyticsState.seq;
+    setLinkAnalyticsError("");
+    var path = "/api/analytics";
+    if (linkAnalyticsState.filter) path += "?token=" + encodeURIComponent(linkAnalyticsState.filter);
+    return Promise.all([laApi("/api/links"), laApi(path)]).then(function (results) {
+      if (seq !== linkAnalyticsState.seq) return;
+      var linksData = results[0] || {};
+      var analyticsData = results[1] || {};
+      linkAnalyticsState.links = linksData.links || [];
+      linkAnalyticsState.analytics = analyticsData;
+      if (typeof linksData.retention_days === "number") linkAnalyticsState.retentionDays = linksData.retention_days;
+      if (typeof analyticsData.retention_days === "number") linkAnalyticsState.retentionDays = analyticsData.retention_days;
+      setLinkAnalyticsStatus(true, "API connected");
+      if (linkAnalyticsUpdated) {
+        linkAnalyticsUpdated.textContent = "Updated " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      }
+      updateLinkAnalyticsRetentionUi();
+      renderLinkAnalyticsLinks();
+      renderLinkAnalyticsClicks();
+      renderLinkAnalyticsBreakdowns();
+      renderLinkAnalyticsKpis();
+    }).catch(function (err) {
+      if (seq !== linkAnalyticsState.seq) return;
+      setLinkAnalyticsStatus(false, "API unavailable");
+      setLinkAnalyticsError("Could not load Link Analytics: " + (err.message || "API unavailable"));
+      if (linkAnalyticsLinksSub) linkAnalyticsLinksSub.textContent = "API unavailable";
+      if (linkAnalyticsClicksSub) linkAnalyticsClicksSub.textContent = "API unavailable";
+      if (linkAnalyticsLinksEmpty) linkAnalyticsLinksEmpty.hidden = true;
+      if (linkAnalyticsLinksWrap) linkAnalyticsLinksWrap.hidden = true;
+      if (linkAnalyticsClicksEmpty) linkAnalyticsClicksEmpty.hidden = true;
+      if (linkAnalyticsClicksWrap) linkAnalyticsClicksWrap.hidden = true;
+      if (linkAnalyticsBreakdowns) linkAnalyticsBreakdowns.hidden = true;
+    });
+  }
+
+  function createLinkAnalyticsLink() {
+    var raw = linkAnalyticsDestination ? linkAnalyticsDestination.value.trim() : "";
+    var parsed = null;
+    try { parsed = new URL(raw); } catch (e) { parsed = null; }
+    if (!parsed || (parsed.protocol !== "http:" && parsed.protocol !== "https:")) {
+      showOrbisToast("Enter a valid http(s) URL");
+      if (linkAnalyticsDestination) linkAnalyticsDestination.focus();
+      return;
+    }
+    var expiryRaw = linkAnalyticsExpiresDays ? String(linkAnalyticsExpiresDays.value).trim() : "";
+    var expiresInDays = null;
+    if (expiryRaw) {
+      if (!/^\d+$/.test(expiryRaw) || Number(expiryRaw) < 1 || Number(expiryRaw) > 3650) {
+        showOrbisToast("Expiry must be between 1 and 3650 days (or leave empty)");
+        if (linkAnalyticsExpiresDays) linkAnalyticsExpiresDays.focus();
+        return;
+      }
+      expiresInDays = Number(expiryRaw);
+    }
+    var payload = { destination: raw };
+    if (expiresInDays !== null) payload.expires_in_days = expiresInDays;
+    if (linkAnalyticsCreateBtn) linkAnalyticsCreateBtn.disabled = true;
+    laApi("/api/create", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (data) {
+      var url = (data && data.tracking_url) ? data.tracking_url : "";
+      linkAnalyticsState.createdUrl = url;
+      if (linkAnalyticsCreated) linkAnalyticsCreated.hidden = false;
+      if (linkAnalyticsCreatedUrl) linkAnalyticsCreatedUrl.textContent = url || "No verified public URL available";
+      if (linkAnalyticsCopyCreatedBtn) linkAnalyticsCopyCreatedBtn.disabled = !url;
+      if (linkAnalyticsCreatedMeta) {
+        var source = data && data.public_base_source === "tunnel" ? "verified Cloudflare Tunnel" : "PUBLIC_BASE_URL";
+        linkAnalyticsCreatedMeta.textContent = (data && data.expires_at)
+          ? "Expires " + laFormatTime(data.expires_at) + " · origin " + source
+          : "Never expires · origin " + source;
+      }
+      if (linkAnalyticsDestination) linkAnalyticsDestination.value = "";
+      if (linkAnalyticsExpiresDays) linkAnalyticsExpiresDays.value = "";
+      setLinkAnalyticsError("");
+      showOrbisToast("Tracking link created");
+      return loadLinkAnalytics();
+    }).catch(function (err) {
+      setLinkAnalyticsError("Could not create link: " + (err.message || "API unavailable"));
+      showOrbisToast("Could not create link");
+    }).finally(function () {
+      if (linkAnalyticsCreateBtn) linkAnalyticsCreateBtn.disabled = false;
+    });
+  }
+
+  function saveLinkAnalyticsRetention() {
+    var raw = linkAnalyticsRetentionDays ? String(linkAnalyticsRetentionDays.value).trim() : "";
+    if (!/^\d+$/.test(raw)) {
+      showOrbisToast("Enter a whole number of days (0–3650)");
+      return;
+    }
+    var days = Number(raw);
+    if (days < 0 || days > 3650) {
+      showOrbisToast("Retention must be between 0 and 3650 days");
+      return;
+    }
+    if (linkAnalyticsRetentionBtn) linkAnalyticsRetentionBtn.disabled = true;
+    laApi("/api/retention", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ days: days })
+    }).then(function (data) {
+      linkAnalyticsState.retentionDays = (data && typeof data.retention_days === "number") ? data.retention_days : days;
+      updateLinkAnalyticsRetentionUi(true);
+      if (days === 0) {
+        linkAnalyticsState.filter = "";
+        clearLinkAnalyticsCreated();
+      }
+      setLinkAnalyticsError("");
+      showOrbisToast("Retention updated");
+      return loadLinkAnalytics();
+    }).catch(function (err) {
+      setLinkAnalyticsError("Could not update retention: " + (err.message || "API unavailable"));
+      showOrbisToast("Could not update retention");
+    }).finally(function () {
+      if (linkAnalyticsRetentionBtn) linkAnalyticsRetentionBtn.disabled = false;
+    });
+  }
+
+  function deleteAllLinkAnalytics() {
+    if (!window.confirm("Delete all tracking links and click analytics? This cannot be undone.")) return;
+    if (linkAnalyticsDeleteAllBtn) linkAnalyticsDeleteAllBtn.disabled = true;
+    laApi("/api/delete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ all: true })
+    }).then(function () {
+      linkAnalyticsState.filter = "";
+      clearLinkAnalyticsCreated();
+      setLinkAnalyticsError("");
+      showOrbisToast("All analytics data deleted");
+      return loadLinkAnalytics();
+    }).catch(function (err) {
+      setLinkAnalyticsError("Could not delete data: " + (err.message || "API unavailable"));
+      showOrbisToast("Could not delete data");
+    }).finally(function () {
+      if (linkAnalyticsDeleteAllBtn) linkAnalyticsDeleteAllBtn.disabled = false;
+    });
+  }
+
+  function restoreBaseAfterLinkAnalytics() {
+    if (hero) hero.hidden = false;
+    if (currentReport) {
+      if (hero) hero.classList.add("compact");
+      if (panelShell) panelShell.hidden = false;
+      if (exportBtn) exportBtn.disabled = false;
+      if (contextValue) {
+        var name = reportTargetName(currentReport);
+        contextValue.textContent = name + (currentReport.target_type ? " · " + currentReport.target_type : "");
+        contextValue.classList.remove("idle");
+      }
+    } else {
+      if (hero) hero.classList.remove("compact");
+      if (panelShell) panelShell.hidden = true;
+      if (exportBtn) exportBtn.disabled = true;
+      if (contextValue) {
+        contextValue.textContent = "Enter an email, username or number to begin";
+        contextValue.classList.add("idle");
+      }
+    }
+  }
+
+  function openLinkAnalyticsView() {
+    if (!linkAnalyticsView) return;
+    closeSidebar();
+    hideNmapView();
+    hidePoliceView();
+    hidePlateView();
+    hideDiscordView();
+    linkAnalyticsView.hidden = false;
+    hero.hidden = true;
+    panelShell.hidden = true;
+    stripEl.hidden = true;
+    exportBtn.disabled = true;
+    contextValue.textContent = "Link Analytics · Consent-based URL tracking";
+    contextValue.classList.remove("idle");
+    document.getElementById("content").scrollTo({ top: 0, behavior: "smooth" });
+    refreshLinkAnalyticsStatus();
+    loadLinkAnalytics();
+    refreshLinkTunnelStatus(true, true);
+    setTimeout(function () {
+      if (linkAnalyticsDestination && !linkAnalyticsDestination.value) linkAnalyticsDestination.focus();
+    }, 180);
+  }
+
+  function hideLinkAnalyticsView(restoreBase) {
+    if (!linkAnalyticsView) return;
+    var wasOpen = !linkAnalyticsView.hidden;
+    linkAnalyticsView.hidden = true;
+    linkAnalyticsState.openedInApp = false;
+    stopLinkTunnelPolling();
+    if (location.hash === LINK_ANALYTICS_HASH) {
+      try {
+        history.replaceState(null, "", location.pathname + location.search);
+      } catch (e) {
+        location.hash = "";
+      }
+    }
+    if (restoreBase && wasOpen) {
+      restoreBaseAfterLinkAnalytics();
+      document.getElementById("content").scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  function closeLinkAnalyticsView() {
+    if (!linkAnalyticsView || linkAnalyticsView.hidden) return;
+    if (linkAnalyticsState.openedInApp && location.hash === LINK_ANALYTICS_HASH) {
+      history.back();
+    } else {
+      hideLinkAnalyticsView(true);
+    }
+  }
+
+  function openLinkAnalyticsRoute() {
+    if (location.hash === LINK_ANALYTICS_HASH) {
+      openLinkAnalyticsView();
+      return;
+    }
+    linkAnalyticsState.openedInApp = true;
+    location.hash = LINK_ANALYTICS_HASH;
+  }
+
+  function handleLinkAnalyticsRoute() {
+    if (location.hash === LINK_ANALYTICS_HASH) {
+      openLinkAnalyticsView();
+    } else if (linkAnalyticsView && !linkAnalyticsView.hidden) {
+      hideLinkAnalyticsView(true);
+    }
+  }
+
+  (function initLinkAnalyticsEvents() {
+    if (linkAnalyticsBackBtn) linkAnalyticsBackBtn.addEventListener("click", closeLinkAnalyticsView);
+    if (linkAnalyticsRefreshBtn) {
+      linkAnalyticsRefreshBtn.addEventListener("click", function () {
+        refreshLinkAnalyticsStatus();
+        loadLinkAnalytics();
+        refreshLinkTunnelStatus(true, false);
+      });
+    }
+    if (linkAnalyticsCreateForm) {
+      linkAnalyticsCreateForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        createLinkAnalyticsLink();
+      });
+    }
+    if (linkAnalyticsCopyCreatedBtn) {
+      linkAnalyticsCopyCreatedBtn.addEventListener("click", function () {
+        if (!linkAnalyticsState.createdUrl) {
+          showOrbisToast("No verified public URL available");
+          return;
+        }
+        nmapCopyText(linkAnalyticsState.createdUrl, "Tracking URL");
+      });
+    }
+    if (linkAnalyticsExportBtn) {
+      linkAnalyticsExportBtn.addEventListener("click", exportLinkAnalyticsCsv);
+    }
+    if (linkTunnelMode) {
+      linkTunnelMode.addEventListener("change", function () {
+        linkTunnelMode.dataset.touched = "1";
+      });
+    }
+    if (linkTunnelCopyBtn) {
+      linkTunnelCopyBtn.addEventListener("click", function () {
+        var url = linkTunnelCopyBtn.dataset.url || "";
+        if (!url) {
+          showOrbisToast("No verified public endpoint available");
+          return;
+        }
+        nmapCopyText(url, "Public endpoint");
+      });
+    }
+    if (linkTunnelStartBtn) linkTunnelStartBtn.addEventListener("click", startLinkTunnel);
+    if (linkTunnelStopBtn) linkTunnelStopBtn.addEventListener("click", stopLinkTunnel);
+    if (linkAnalyticsRetentionForm) {
+      linkAnalyticsRetentionForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        saveLinkAnalyticsRetention();
+      });
+    }
+    if (linkAnalyticsDeleteAllBtn) linkAnalyticsDeleteAllBtn.addEventListener("click", deleteAllLinkAnalytics);
+    if (linkAnalyticsFilter) {
+      linkAnalyticsFilter.addEventListener("change", function () {
+        linkAnalyticsState.filter = linkAnalyticsFilter.value;
+        loadLinkAnalytics();
+      });
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !linkAnalyticsView || linkAnalyticsView.hidden) return;
+      closeLinkAnalyticsView();
+    });
+    window.addEventListener("hashchange", handleLinkAnalyticsRoute);
+  })();
 
   /* ============================================================
      Face Lookup + Location lookup (image tools)
@@ -5307,6 +6532,7 @@
     hideNmapView();
     hidePlateView();
     hideDiscordView();
+    hideLinkAnalyticsView();
     policeView.hidden = false;
     hero.hidden = true;
     panelShell.hidden = true;
@@ -7254,6 +8480,7 @@
     hideNmapView();
     hidePlateView();
     hideDiscordView();
+    hideLinkAnalyticsView();
     currentReport = report;
     var summary = report.summary || {};
     var findings = report.findings || [];
@@ -7299,6 +8526,7 @@
     hideNmapView();
     hidePlateView();
     hideDiscordView();
+    hideLinkAnalyticsView();
     panelShell.hidden = false;
     resultStats.innerHTML = "";
     var stats = document.createElement("div");
@@ -7601,7 +8829,8 @@
   refreshNmapApi();
   refreshPlateStatus();
   refreshDiscordStatus();
-  refreshIPLinkStatus();
+  refreshLinkAnalyticsStatus();
+  handleLinkAnalyticsRoute();
   setInterval(refreshEngines, 120000);
   setInterval(function () {
     refreshSubApi("face");
@@ -7610,7 +8839,7 @@
     refreshNmapApi();
     refreshPlateStatus();
     refreshDiscordStatus();
-    refreshIPLinkStatus();
+    refreshLinkAnalyticsStatus();
   }, 120000);
 })();
 </script>
